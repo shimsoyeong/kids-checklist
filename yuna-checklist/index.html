@@ -576,6 +576,7 @@ applyRot();
 render();
 }
 </script>
+<script>try{if(matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('any').catch(()=>{})}catch(e){}</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
 </html>
