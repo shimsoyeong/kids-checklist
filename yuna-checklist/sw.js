@@ -1,6 +1,6 @@
 // 유나 체크리스트: 인터넷이 없어도 열리도록 파일을 기기에 저장해 둡니다.
-const CACHE = 'yuna-checklist-v9';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'yuna-checklist-v10';
+const FILES = ['./', './index.html', './app.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
