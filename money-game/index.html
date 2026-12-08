@@ -194,11 +194,11 @@ const LV={
   2:{count:[10,50,100,500],nmin:3,nmax:6,wallet:[10,50,100,500],pstep:10,pmin:60,pmax:1000},
   3:{count:[100,500,1000,5000],nmin:3,nmax:6,wallet:[100,500,1000,5000],pstep:100,pmin:700,pmax:9900}
 };
-/* 거스름돈: 손님이 낸 돈(paid 중 하나) − 물건 값 = 거스름돈 */
+/* 거스름돈: 물건 값보다 큰 돈 중 가장 작은 돈을 손님이 내요 (진짜 가게처럼) */
 const CHG={
-  1:{paid:[[100],[100,100],[100,100,100,100,100]],step:10,wallet:[10,100]},
-  2:{paid:[[500],[1000]],step:10,wallet:[10,50,100,500]},
-  3:{paid:[[5000],[10000]],step:100,wallet:[100,500,1000,5000]}
+  1:{paid:[[100],[100,100],[100,100,100],[100,100,100,100],[100,100,100,100,100]],min:30,max:470,step:10,wallet:[10,100]},
+  2:{paid:[[500],[1000]],min:60,max:990,step:10,wallet:[10,50,100,500]},
+  3:{paid:[[1000],[5000],[10000]],min:300,max:9900,step:100,wallet:[100,500,1000,5000]}
 };
 /* 물건: 그라데이션·하이라이트·그림자로 입체감을 준 그림 */
 const sh='<ellipse cx="50" cy="93" rx="30" ry="4" fill="#000" opacity=".18" filter="url(#soft)"/>';
@@ -384,8 +384,9 @@ const gDraw=()=>{
   else if(t>gNeed)speak('너무 많이 줬어요. 돈을 빼 볼까?');
 };
 const gRound=()=>{
-  const C=CHG[S.lv];const pc=pick(C.paid);gPaid=pc.reduce((a,b)=>a+b,0);
-  const steps=gPaid/C.step;gPrice=rnd(1,steps-1)*C.step;gNeed=gPaid-gPrice;
+  const C=CHG[S.lv],sum=a=>a.reduce((x,y)=>x+y,0);let pc;
+  do{gPrice=rnd(C.min/C.step,C.max/C.step)*C.step;pc=C.paid.find(a=>sum(a)>gPrice)}while(!pc||C.paid.some(a=>sum(a)===gPrice));
+  gPaid=sum(pc);gNeed=gPaid-gPrice;
   gItem=pick(ITEMS);gTray=[];gLock=false;
   $('gEmo').innerHTML=art(gItem[0]);photoWire($('gEmo'));$('gPrice').textContent=won(gPrice);
   $('gPaid').innerHTML=pc.map(money).join('');
