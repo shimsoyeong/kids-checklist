@@ -70,6 +70,8 @@ html.rot270 body{transform:rotate(-90deg) translateX(-100%)}
 <symbol id="st-bunny" viewBox="0 0 48 48"><g fill="none" stroke="#e5383b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="18" cy="10.5" rx="4" ry="8.5"/><ellipse cx="30" cy="10.5" rx="4" ry="8.5"/><path d="M18 6v8M30 6v8" stroke-width="1.4"/><circle cx="24" cy="31" r="13"/><path d="M24 35q-1.8 2-3.5.8M24 35q1.8 2 3.5.8"/></g><g fill="#e5383b"><circle cx="19" cy="30" r="1.7"/><circle cx="29" cy="30" r="1.7"/><path d="M22.8 33.4h2.4L24 34.8z"/></g></symbol>
 <symbol id="st-flower" viewBox="0 0 48 48"><g fill="none" stroke="#e5383b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="8.5"/><circle cx="24" cy="8.5" r="7"/><circle cx="38.7" cy="19.2" r="7"/><circle cx="33.1" cy="36.5" r="7"/><circle cx="14.9" cy="36.5" r="7"/><circle cx="9.3" cy="19.2" r="7"/><path d="M21.5 26.5q2.5 2 5 0"/></g><g fill="#e5383b"><circle cx="21" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g></symbol>
 <symbol id="st-sun" viewBox="0 0 48 48"><g fill="none" stroke="#e5383b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9.2 9.2l3.5 3.5M35.3 35.3l3.5 3.5M9.2 38.8l3.5-3.5M35.3 12.7l3.5-3.5"/><circle cx="24" cy="24" r="12"/><path d="M20 27q4 3.5 8 0"/></g><g fill="#e5383b"><circle cx="19.5" cy="22.5" r="1.7"/><circle cx="28.5" cy="22.5" r="1.7"/></g></symbol>
+<symbol id="i-face" viewBox="0 0 64 64"><path d="M44 6H30v7" stroke="#9aa8b8" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="3" width="6" height="7" rx="2" fill="#ff8fb3"/><path d="M30 17v3M30 24v3" stroke="#6ec6f5" stroke-width="3" stroke-linecap="round"/><path d="M5 32h54c0 13-12 22-27 22S5 45 5 32z" fill="#fff" stroke="#9fd3ea" stroke-width="2.5"/><ellipse cx="32" cy="33" rx="24" ry="5" fill="#6ec6f5"/><circle cx="16" cy="28" r="4" fill="#e3f6ff" stroke="#a8dcf2"/><circle cx="22" cy="24" r="2.6" fill="#e3f6ff" stroke="#a8dcf2"/><circle cx="46" cy="27" r="3.4" fill="#e3f6ff" stroke="#a8dcf2"/><path d="M26 54h12v6H26z" fill="#d6e6ef"/><rect x="44" y="40" width="16" height="10" rx="4" fill="#ffd23f"/></symbol>
+<symbol id="i-lotion" viewBox="0 0 64 64"><rect x="27" y="4" width="10" height="5" rx="1.5" fill="#b69cff"/><path d="M37 6h9v4h-3" stroke="#b69cff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 13c2 3 3.5 4.5 3.5 6.5a3.5 3.5 0 0 1-7 0c0-2 1.5-3.5 3.5-6.5z" fill="#fff" stroke="#d6e6ef"/><rect x="28" y="9" width="8" height="8" fill="#d3c6ff"/><rect x="16" y="17" width="32" height="43" rx="10" fill="#ffc2d6"/><rect x="21" y="27" width="22" height="22" rx="6" fill="#fff"/><path d="M32 44s-6-3.8-6-7.4a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 3.6-6 7.4-6 7.4z" fill="#ff5c93"/><path d="M21 22a5 5 0 0 1 4-3" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-wstar" viewBox="0 0 48 48"><path d="M24 4l5.8 12.6 13.8 1.5-10.3 9.3 2.9 13.6L24 34l-12.2 7 2.9-13.6L4.4 18.1l13.8-1.5z"/></symbol>
 <symbol id="i-speak" viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8zM33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></symbol>
 </defs>
@@ -198,6 +200,9 @@ main{padding:clamp(20px,3vw,36px) max(5vw,16px) 40px}
 .party .box{background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;max-width:420px;width:100%;animation:pop2 .4s}
 @keyframes pop2{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .party h2{font-size:clamp(32px,8vw,44px);margin:6px 0;line-height:1.1;color:var(--tomato)}
+.party{overflow:auto}.party .box{max-height:calc(100dvh - 32px);overflow:auto}
+.mealp{max-height:calc(100dvh - 32px);overflow:auto}
+@media (max-height:560px){.party .box{padding:14px 18px}.pstamp{min-height:92px}.pstamp svg{width:92px;height:92px}.party h2{font-size:28px;margin:2px 0}.party .box p.jua{font-size:17px!important;margin:0 0 10px!important}.party .box .btn{min-height:44px;font-size:16px;padding:8px 14px}}
 .modal{position:fixed;inset:0;display:none;background:rgba(10,30,50,.55);z-index:30;padding:16px;overflow:auto}
 .modal.show{display:block}
 .panel{background:var(--card);border-radius:24px;max-width:640px;margin:20px auto;padding:22px}
@@ -337,7 +342,7 @@ main{padding:clamp(20px,3vw,36px) max(5vw,16px) 40px}
 <script>
 {
 const SECS=[{k:'am',n:'아침',s:'학교 가기 전'},{k:'pm',n:'학교·학원 다녀와서',s:'오후'},{k:'ev',n:'저녁',s:'자기 전'},{k:'hw',n:'숙제하기',s:'학교 숙제'}];
-const ICONS=['bed','shirt','rice','tooth','bag','drop','ball','toilet','tutu','bus','bath','read','math','robot','tablet','planet','hanja','bulb','note','pencil','book','moon','heart','star'];
+const ICONS=['bed','shirt','rice','face','tooth','lotion','bag','drop','ball','toilet','tutu','bus','bath','read','math','robot','tablet','planet','hanja','bulb','note','pencil','book','moon','heart','star'];
 const WD=['일','월','화','수','목','금','토'],WORDER=[1,2,3,4,5,6,0];
 const DEF=[
  ['am','이불 정리하기','bed'],['am','옷 입기','shirt'],['am','아침밥 먹기','rice'],['am','세수, 양치, 로션, 선크림','tooth'],['am','가방 챙기기','bag'],
@@ -357,7 +362,7 @@ if((st.v||0)<2){['플루토','한자','사고력'].forEach(t=>{if(!st.items.some
 if(st.v<3){st.items.forEach(i=>{if(i.t==='샤워하기'&&i.ic==='drop')i.ic='bath'});st.v=3;saveSt0()}
 if(st.v<4){st.items.forEach(i=>{i.praise=i.s==='hw'||/읽/.test(i.t);if(/잠자리/.test(i.t))i.free=true});if(st.sound==null)st.sound=true;st.v=4;saveSt0()}
 if(st.v<5){const p=st.items.findIndex(i=>i.t==='실컷 놀기'),d=DEF.find(x=>x.t==='실컷 놀기');const it=p>=0?st.items.splice(p,1)[0]:{...d,id:'play5',days:[...d.days]};it.s='pm';let at=-1;st.items.forEach((x,n)=>{if(x.s==='pm')at=n});st.items.splice(at+1,0,it);st.v=5;saveSt0()}
-const GUESS=[['영어','book'],['책','read'],['읽','read'],['한자','hanja'],['셈','math'],['수학','math'],['연산','math'],['쓰기','pencil'],['숙제','pencil'],['일기','pencil'],['양치','tooth'],['세수','tooth'],['샤워','bath'],['목욕','bath'],['씻','drop'],['밥','rice'],['먹','rice'],['옷','shirt'],['가방','bag'],['잠','moon'],['자기','moon'],['놀','ball'],['발레','tutu'],['차','bus'],['버스','bus'],['화장실','toilet'],['로봇','robot'],['코딩','robot'],['태블릿','tablet'],['사고','bulb'],['생각','bulb'],['이불','bed']];
+const GUESS=[['영어','book'],['책','read'],['읽','read'],['한자','hanja'],['셈','math'],['수학','math'],['연산','math'],['쓰기','pencil'],['숙제','pencil'],['일기','pencil'],['로션','lotion'],['선크림','lotion'],['양치','tooth'],['세수','face'],['샤워','bath'],['목욕','bath'],['씻','drop'],['밥','rice'],['먹','rice'],['옷','shirt'],['가방','bag'],['잠','moon'],['자기','moon'],['놀','ball'],['발레','tutu'],['차','bus'],['버스','bus'],['화장실','toilet'],['로봇','robot'],['코딩','robot'],['태블릿','tablet'],['사고','bulb'],['생각','bulb'],['이불','bed']];
 const guess=t=>(GUESS.find(([k])=>t.includes(k))||[])[1];
 st.items.forEach(i=>{if(!Array.isArray(i.days))i.days=[];i.free=!!i.free});
 const saveSt=()=>{st.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
