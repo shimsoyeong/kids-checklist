@@ -165,7 +165,11 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 .eq span{background:var(--card);border-radius:14px;padding:0 14px}
 .eq .q{background:var(--yel);color:#1d2b2a}
 .gStep{font-size:30px;text-align:center}
-#gCh .ch{font-size:clamp(28px,3.4vw,40px);padding:10px}
+#gCh .ch{font-size:clamp(26px,3vw,34px);padding:8px 14px}
+.gch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+.gch b{font-weight:400;white-space:nowrap}
+.gcoins{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.gcoins .coin{width:calc(var(--s)*.55);height:calc(var(--s)*.55)}.gcoins .bill{width:calc(var(--w)*.42)}
 .wallet button.no{animation:shake .4s}
 .eqBtn{font-size:16px;color:var(--soft);background:none;text-decoration:underline;padding:6px}
 </style>
@@ -296,14 +300,13 @@ const coin=v=>{
 <ellipse cx="36" cy="28" rx="16" ry="9" fill="#fff" opacity=".35" filter="url(#soft)" transform="rotate(-30 36 28)"/>
 </svg>`};
 /* 지폐: 실제 색과 크기 비율(1000<5000<10000), 무늬·은선·숨은 그림 자리 — 실제 도안은 아님 */
-const BILL={1000:{w:136,a:'#cfe2f7',b:'#9dc0ea',d:'#244f8c',kr:'천원'},5000:{w:142,a:'#fbe2b8',b:'#f2b06f',d:'#a8431f',kr:'오천원'},10000:{w:148,a:'#d5efcf',b:'#9fd39a',d:'#22673a',kr:'만원'}};
+const BILL={1000:{w:136,a:'#b7d3f2',b:'#5f97d8',d:'#183f78',kr:'천원'},5000:{w:142,a:'#fbd6a0',b:'#ec9446',d:'#8a3010',kr:'오천원'},10000:{w:148,a:'#c4e5b0',b:'#68ae63',d:'#174f27',kr:'만원'}};
 const bill=v=>{
   const B=BILL[v],w=B.w,h=68;let wave='';
-  for(let k=0;k<9;k++){let p=`M0 ${8+k*6.5}`;for(let x=0;x<=w;x+=4)p+=` L${x} ${(8+k*6.5+Math.sin(x/9+k)*2.4).toFixed(1)}`;wave+=`<path d="${p}" fill="none" stroke="${B.d}" stroke-opacity=".16" stroke-width=".5"/>`}
+  for(let k=0;k<9;k++){let p=`M0 ${8+k*6.5}`;for(let x=0;x<=w;x+=4)p+=` L${x} ${(8+k*6.5+Math.sin(x/9+k)*2.4).toFixed(1)}`;wave+=`<path d="${p}" fill="none" stroke="${B.d}" stroke-opacity=".28" stroke-width=".55"/>`}
   const cx=w*.56,ros=petals(cx,34,10,16,B.d);
   const strip=v>=5000?`<rect x="${w*.76}" y="0" width="7" height="${h}" fill="url(#holo)" opacity=".9"/>`:`<line x1="${w*.76}" y1="0" x2="${w*.76}" y2="${h}" stroke="#9aa" stroke-width="1.2" stroke-dasharray="3 2"/>`;
   return `<svg class="bill b${v}" viewBox="0 0 ${w} ${h}" aria-label="${v}원">
-<defs><linearGradient id="bg${v}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset=".5" stop-color="${B.b}"/><stop offset="1" stop-color="${B.a}"/></linearGradient></defs>
 <rect width="${w}" height="${h}" rx="2.5" fill="url(#bg${v})"/>${wave}
 <rect x="3" y="3" width="${w-6}" height="${h-6}" rx="1.5" fill="none" stroke="${B.d}" stroke-opacity=".55" stroke-width=".8"/>
 <ellipse cx="26" cy="34" rx="15" ry="21" fill="#fff" opacity=".55"/>
@@ -316,6 +319,11 @@ ${strip}
 <text x="7" y="${h-6}" font-size="5" fill="${B.d}" opacity=".7" font-family="sans-serif">놀이돈</text>
 </svg>`};
 const money=v=>v>=1000?bill(v):coin(v);
+/* 그림의 색칠 정보(그라데이션)는 숨겨진 화면 안에 있으면 안 칠해져서, 한곳(맨 위 숨은 defs)에 모아 둬요 */
+{const g=document.querySelector('svg defs');let extra='';
+ for(const v in BILL){const B=BILL[v];extra+=`<linearGradient id="bg${v}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset=".5" stop-color="${B.b}"/><stop offset="1" stop-color="${B.a}"/></linearGradient>`}
+ for(const k in ART){ART[k]=ART[k].replace(/<defs>([\s\S]*?)<\/defs>/,(m,d)=>{extra+=d;return ''})}
+ g.insertAdjacentHTML('beforeend',extra)}
 
 let voice=null;
 const loadVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang))||null}catch(e){}};
@@ -426,7 +434,7 @@ const gAsk=()=>{
   $('gStep').textContent='거스름돈은 얼마?';
   const d=new Set([gNeed]),offs=[C.step,-C.step,C.step*2,-C.step*2,C.step*10,-C.step*10];
   while(d.size<3){const v=gNeed+pick(offs);if(v>0&&v<gPaid)d.add(v)}
-  $('gCh').innerHTML=[...d].sort(()=>Math.random()-.5).map(v=>`<button class="ch" data-v="${v}">${won(v)}</button>`).join('');
+  $('gCh').innerHTML=[...d].sort(()=>Math.random()-.5).map(v=>`<button class="ch gch" data-v="${v}"><span class="gcoins">${breakDown(v).map(money).join('')}</span><b>${won(v)}</b></button>`).join('');
   $('gEq').innerHTML=`<span>${gPaid.toLocaleString('ko-KR')}</span>−<span>${gPrice.toLocaleString('ko-KR')}</span>=<span class="q">?</span>`;
   $('gHelp').classList.remove('hide');
   speak(won(gPaid)+'을 냈어요. 거스름돈은 얼마 받을까요?');
