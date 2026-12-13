@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>돈내기 연습게임</title>
-<meta name="claude:search" content="어린이가 한국 돈(동전과 지폐)을 배우는 터치 게임. 동전과 지폐를 보고 모두 얼마인지 고르는 '얼마일까' 놀이와, 가게 물건 값만큼 돈을 골라 내는 '가게 놀이', 손님에게 거스름돈을 내주는 '거스름돈' 놀이가 있습니다. 글자를 몰라도 숫자와 그림, 소리로 할 수 있고 단계가 3개 있습니다. 동전 세기, 화폐 학습, 시장 놀이 게임.">
+<meta name="claude:search" content="어린이가 한국 돈(동전과 지폐)을 배우는 터치 게임. 동전과 지폐를 보고 모두 얼마인지 고르는 '얼마일까' 놀이와, 가게 물건 값만큼 돈을 골라 내는 '물건 사기', 손님에게 거스름돈을 내주는 '거스름돈' 놀이가 있습니다. 글자를 몰라도 숫자와 그림, 소리로 할 수 있고 단계가 3개 있습니다. 동전 세기, 화폐 학습, 시장 놀이 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 놀이터처럼 밝고 다정한, 글자 대신 숫자·그림·소리
    IDEA: 동네 가게 계산대 — 줄무늬 차양 아래 계산대 위에 돈을 올려놓는 느낌
-   PICTURE: 크게 그린 동전·지폐 자체가 그림, 가게 놀이는 큰 물건 카드
+   PICTURE: 크게 그린 동전·지폐 자체가 그림, 물건 사기는 큰 물건 카드
    COLOUR and TYPE: 토마토 빨강 차양, 민트 계산대, 노랑 강조 / Jua, 큰 숫자
    LAYOUT: 태블릿 가로 — 왼쪽 계산대, 오른쪽 고르기; 좁으면 위아래 */
 :root{color-scheme:light dark;--bg:light-dark(#dff5ec,#0f2a24);--ink:light-dark(#1d2b2a,#eefaf5);--card:light-dark(#ffffff,#183d35);--red:#e8483b;--yel:#ffcf33;--mint:light-dark(#b8ead8,#1f4a40);--soft:light-dark(#6b7d7a,#a9c7bf)}
@@ -68,7 +68,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
   <div class="lv" id="lv"></div>
   <div class="modes">
     <button class="mode" id="goCount"><div class="pic" id="picCount"></div><b>얼마일까?</b></button>
-    <button class="mode" id="goShop"><div class="pic" id="picShop"></div><b>가게 놀이</b></button>
+    <button class="mode" id="goShop"><div class="pic" id="picShop"></div><b>물건 사기</b></button>
     <button class="mode" id="goChg"><div class="pic" id="picChg"></div><b>거스름돈</b></button>
   </div>
   <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
@@ -351,7 +351,7 @@ $('cCh').addEventListener('click',e=>{
 $('cSpk').onclick=()=>speak('동전과 지폐를 모두 더하면 얼마일까요?');
 $('goCount').onclick=()=>{show('count');cRound()};
 
-/* 가게 놀이 */
+/* 물건 사기 */
 let sItem=null,sPrice=0,tray=[],sLock=false;
 const sDraw=()=>{
   const t=tray.reduce((a,b)=>a+b,0);
