@@ -206,10 +206,22 @@ function speak(t,keep=true){
 }
 let ac=null;
 function tone(fs,d=.12,type='sine'){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
   fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*2);t+=d})}catch(e){}
 }
 const sTap=()=>tone([660],.08,'triangle');
+/* 사물 누를 때: '뿅' 소리, 세는 수가 커질수록 음이 한 칸씩 올라감 */
+const SCALE=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];
+function sObj(c=1){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,f=SCALE[Math.min(Math.max(c,1),SCALE.length)-1];
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  o.frequency.setValueAtTime(f*.55,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);o.frequency.exponentialRampToValueAtTime(f*1.25,t+.16);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.28);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3);
+  const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=f*2;
+  g2.gain.setValueAtTime(.12,t+.05);g2.gain.exponentialRampToValueAtTime(.001,t+.22);o2.connect(g2).connect(ac.destination);o2.start(t+.05);o2.stop(t+.24)}catch(e){}
+}
 const sYes=()=>tone([523,659,784,1047],.11,'triangle');
 const sNo=()=>tone([220,180],.15,'square');
 
@@ -244,7 +256,7 @@ function bindCount(n,done){
   let c=0;
   $('stage').querySelectorAll('.obj').forEach(o=>o.onclick=()=>{
     if(o.classList.contains('done'))return;
-    c++;o.classList.add('done','pop');o.dataset.n=c;sTap();speak(NAT[c],false);
+    c++;o.classList.add('done','pop');o.dataset.n=c;sObj(c);speak(NAT[c],false);
     setTimeout(()=>o.classList.remove('pop'),400);
     if(c===n&&done)setTimeout(done,700);
   });
@@ -329,7 +341,7 @@ const G={
     $('stage').querySelectorAll('.bal').forEach(b=>b.onclick=()=>{
       if(busy)return;const v=+b.dataset.v;
       if(v===next){
-        b.classList.add('gone');tone([880,440],.06,'square');speak(NAT[v],false);next++;
+        b.classList.add('gone');tone([1200,500],.05,'square');sObj(v);speak(NAT[v],false);next++;
         if(next>n){const g=gen;setTimeout(()=>{if(g===gen)good(`하나부터 ${NAT[n]}까지 다 터뜨렸어요!`)},600)}
       }else bad(`이건 ${NAT[v]}. 다음은 ${NAT[next]}! ${NAT[next]}${josa(NAT[next])} 찾아 봐!`,b);
     });
@@ -346,7 +358,7 @@ const G={
     speak(say);
     const cnt=()=>$('bin').children.length;
     $('stage').querySelectorAll('.sm').forEach(o=>o.onclick=()=>{
-      if(busy)return;sTap();
+      if(busy)return;sObj(o.parentNode.id==='tray'?cnt()+1:Math.max(cnt()-1,1));
       if(o.parentNode.id==='tray'){$('bin').appendChild(o);speak(NAT[cnt()]||String(cnt()),false)}
       else{$('tray').appendChild(o);speak(cnt()?`빼기! 이제 ${NAT[cnt()]||cnt()}`:'하나도 없어요',false)}
       o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');
