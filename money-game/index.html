@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>돈내기 연습게임</title>
+<meta name="theme-color" content="#ff7aab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="어린이가 한국 돈(동전과 지폐)을 배우는 터치 게임. 동전과 지폐를 보고 모두 얼마인지 고르는 '얼마일까' 놀이와, 가게 물건 값만큼 돈을 골라 내는 '물건 사기', 손님이 되어 돈을 내고 거스름돈을 맞히는 '거스름돈' 놀이가 있습니다. 글자를 몰라도 숫자와 그림, 소리로 할 수 있고 단계가 3개 있습니다. 동전 세기, 화폐 학습, 시장 놀이 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -442,5 +446,6 @@ $('goChg').onclick=()=>{show('chg');gRound()};
 drawStars();drawMenu();
 }
 </script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}}catch(e){}</script>
 </body>
 </html>
