@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>돈내기 연습게임</title>
-<meta name="claude:search" content="어린이가 한국 돈(동전과 지폐)을 배우는 터치 게임. 동전과 지폐를 보고 모두 얼마인지 고르는 '얼마일까' 놀이와, 가게 물건 값만큼 돈을 골라 내는 '물건 사기', 손님에게 거스름돈을 내주는 '거스름돈' 놀이가 있습니다. 글자를 몰라도 숫자와 그림, 소리로 할 수 있고 단계가 3개 있습니다. 동전 세기, 화폐 학습, 시장 놀이 게임.">
+<meta name="claude:search" content="어린이가 한국 돈(동전과 지폐)을 배우는 터치 게임. 동전과 지폐를 보고 모두 얼마인지 고르는 '얼마일까' 놀이와, 가게 물건 값만큼 돈을 골라 내는 '물건 사기', 손님이 되어 돈을 내고 거스름돈을 맞히는 '거스름돈' 놀이가 있습니다. 글자를 몰라도 숫자와 그림, 소리로 할 수 있고 단계가 3개 있습니다. 동전 세기, 화폐 학습, 시장 놀이 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 놀이터처럼 밝고 다정한, 글자 대신 숫자·그림·소리
    IDEA: 동네 가게 계산대 — 줄무늬 차양 아래 계산대 위에 돈을 올려놓는 느낌
    PICTURE: 크게 그린 동전·지폐 자체가 그림, 물건 사기는 큰 물건 카드
-   COLOUR and TYPE: 토마토 빨강 차양, 민트 계산대, 노랑 강조 / Jua, 큰 숫자
+   COLOUR and TYPE: 아이스크림 가게 — 딸기 분홍·민트 줄무늬 차양, 스프링클 점무늬 배경, 바닐라 노랑 강조 / Jua, 큰 숫자
    LAYOUT: 태블릿 가로 — 왼쪽 계산대, 오른쪽 고르기; 좁으면 위아래 */
-:root{color-scheme:light dark;--bg:light-dark(#dff5ec,#0f2a24);--ink:light-dark(#1d2b2a,#eefaf5);--card:light-dark(#ffffff,#183d35);--red:#e8483b;--yel:#ffcf33;--mint:light-dark(#b8ead8,#1f4a40);--soft:light-dark(#6b7d7a,#a9c7bf)}
+:root{color-scheme:light dark;--bg:light-dark(#fff0f5,#2a1630);--ink:light-dark(#4a2a3a,#fdeef5);--card:light-dark(#ffffff,#3b2244);--red:#ff6fa5;--yel:#ffd84d;--mint:light-dark(#d4f5e9,#24414a);--soft:light-dark(#9a7488,#d8b6c8);--choc:#8a5a44}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;min-height:100vh;user-select:none}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(circle,#ffb3cf 0 2.5px,transparent 3px),radial-gradient(circle,#a8e6cf 0 2.5px,transparent 3px),radial-gradient(circle,#ffe08a 0 2.5px,transparent 3px),radial-gradient(circle,#c9b6ff 0 2.5px,transparent 3px);background-size:90px 90px,110px 110px,130px 130px,150px 150px;background-position:0 0,40px 60px,80px 20px,20px 100px;background-attachment:fixed;color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;min-height:100vh;user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 .hide{display:none!important}
@@ -35,8 +35,8 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 </defs></svg>
 
 <style>
-.awn{height:26px;background:repeating-linear-gradient(90deg,var(--red) 0 44px,#fff 44px 88px);border-radius:0 0 50% 50%/0 0 100% 100%}
-header{display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);background:var(--red);color:#fff}
+.awn{height:34px;background:repeating-linear-gradient(90deg,#ff8fb8 0 44px,#fff 44px 88px,#9fe3c9 88px 132px,#fff 132px 176px);-webkit-mask:radial-gradient(22px 18px at 22px 0,#000 98%,transparent) 0 0/44px 34px repeat-x;mask:radial-gradient(22px 18px at 22px 0,#000 98%,transparent) 0 0/44px 34px repeat-x;filter:drop-shadow(0 4px 0 #0001)}
+header{display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);background:linear-gradient(90deg,#ff7aab,#ff9ec4);color:#fff;text-shadow:0 2px 0 #d94f86}
 header h1{margin:0;font-size:34px;font-weight:400;flex:1}
 .hb{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .stars{display:flex;align-items:center;gap:6px;font-size:30px;background:rgba(0,0,0,.18);padding:4px 16px 4px 10px;border-radius:30px}
@@ -92,7 +92,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 <section id="count" class="hide">
 <style>
 .play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.5vw,28px);align-items:stretch}
-.table{background:var(--mint);border-radius:30px;padding:22px;min-height:380px;display:flex;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;position:relative;border:6px solid var(--card)}
+.table{background:var(--mint);border-radius:30px;padding:22px;min-height:380px;display:flex;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;position:relative;border:6px solid var(--card);box-shadow:0 8px 0 #ffb3cf55}
 .side{display:flex;flex-direction:column;gap:16px}
 .ask{display:flex;align-items:center;gap:12px;font-size:36px}
 .spk{width:64px;height:64px;border-radius:50%;background:var(--yel);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #c99a00}
@@ -160,6 +160,9 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 .eq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:34px;flex-wrap:wrap;white-space:nowrap}
 .eq span{background:var(--card);border-radius:14px;padding:0 14px}
 .eq .q{background:var(--yel);color:#1d2b2a}
+.gStep{font-size:30px;text-align:center}
+#gCh .ch{font-size:clamp(28px,3.4vw,40px);padding:10px}
+.wallet button.no{animation:shake .4s}
 .eqBtn{font-size:16px;color:var(--soft);background:none;text-decoration:underline;padding:6px}
 </style>
 <div class="shopTop">
@@ -167,18 +170,18 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
     <button class="spk" id="gSpk" aria-label="듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="#1d2b2a"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
     <div class="emo" id="gEmo"></div>
     <div class="tag" id="gPrice"></div>
-    <div class="paid"><small>손님이 낸 돈</small><div class="paidIn mini" id="gPaid"></div></div>
+    <div class="paid"><small>내가 낸 돈</small><div class="paidIn mini" id="gPaid"><span class="qm" style="font-size:40px">?</span></div></div>
   </div>
   <div class="tray">
+    <div class="gStep" id="gStep"></div>
     <div class="trayIn" id="gTray"></div>
     <div class="eq hide" id="gEq"></div>
-    <div class="sum"><span class="now" id="gNow">0원</span>
-      <button class="clr" id="gClr" aria-label="모두 빼기"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <button class="eqBtn" id="gHelp">힌트 보기</button>
+    <div class="side" id="gCh"></div>
+    <button class="eqBtn hide" id="gHelp">힌트 보기</button>
   </div>
 </div>
 <div class="wallet" id="gWallet"></div>
-<p class="hint">내가 가게 주인! 손님에게 줄 거스름돈을 올려요</p>
+<p class="hint" id="gHint">내가 손님! 돈을 내고 거스름돈을 얼마 받을지 맞혀요</p>
 </section>
 </main>
 
@@ -198,11 +201,11 @@ const LV={
   2:{count:[10,50,100,500],nmin:3,nmax:6,wallet:[10,50,100,500],pstep:10,pmin:60,pmax:1000},
   3:{count:[100,500,1000,5000],nmin:3,nmax:6,wallet:[100,500,1000,5000],pstep:100,pmin:700,pmax:9900}
 };
-/* 거스름돈: 물건 값보다 큰 돈 중 가장 작은 돈을 손님이 내요 (진짜 가게처럼) */
+/* 거스름돈(손님 입장): 내가 돈을 골라 내고, 거스름돈을 얼마 받을지 맞혀요 */
 const CHG={
-  1:{paid:[[100],[500]],min:30,max:470,step:10,wallet:[10,50,100]},
-  2:{paid:[[500],[1000]],min:60,max:990,step:10,wallet:[10,50,100,500]},
-  3:{paid:[[1000],[5000],[10000]],min:300,max:9900,step:100,wallet:[100,500,1000,5000]}
+  1:{pay:[100,500],min:30,max:470,step:10},
+  2:{pay:[500,1000],min:60,max:990,step:10},
+  3:{pay:[1000,5000,10000],min:300,max:9900,step:100}
 };
 /* 물건: 그라데이션·하이라이트·그림자로 입체감을 준 그림 */
 const sh='<ellipse cx="50" cy="93" rx="30" ry="4" fill="#000" opacity=".18" filter="url(#soft)"/>';
@@ -327,7 +330,7 @@ const drawMenu=()=>{
   const set=LV[S.lv].count;
   $('picCount').innerHTML=`<span class="mini" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">${set.map(money).join('')}</span><span class="qm">?</span>`;
   $('picShop').innerHTML=`<span class="emo" style="display:block">${art('icecream')}</span><span class="tag">${won(S.lv===3?1500:S.lv===2?350:120)}</span>`;photoWire($('picShop'));$('picShop').querySelector('.cr')?.remove();
-  const p=CHG[S.lv].paid[CHG[S.lv].paid.length-1];
+  const p=[CHG[S.lv].pay[CHG[S.lv].pay.length-1]];
   $('picChg').innerHTML=`<span class="mini" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${p.map(money).join('')}</span><span class="qm" style="font-size:60px">→ ?</span>`;
 };
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;save();drawMenu();speak(S.lv+'단계')});
@@ -398,32 +401,42 @@ $('sClr').onclick=()=>{if(sLock)return;tray=[];sDraw()};
 $('sSpk').onclick=()=>speak(sItem[1]+'는 '+won(sPrice)+'이에요');
 $('goShop').onclick=()=>{show('shop');sRound()};
 
-/* 거스름돈 */
-let gItem=null,gPrice=0,gPaid=0,gNeed=0,gTray=[],gLock=false;
-const gDraw=()=>{
-  const t=gTray.reduce((a,b)=>a+b,0);
-  $('gTray').innerHTML=gTray.map((v,i)=>`<span data-i="${i}" style="display:inline-flex">${money(v)}</span>`).join('');
-  $('gNow').textContent=won(t);$('gNow').classList.toggle('over',t>gNeed);
-  if(t===gNeed&&!gLock){gLock=true;speak('거스름돈 '+won(t)+', 딱 맞아요!');setTimeout(()=>win(gRound),700)}
-  else if(t>gNeed)speak('너무 많이 줬어요. 돈을 빼 볼까?');
-};
+/* 거스름돈 (손님 입장) */
+let gItem=null,gPrice=0,gPaid=0,gNeed=0,gLock=false,gStage=1;
+const breakDown=v=>{const out=[];for(const d of [10000,5000,1000,500,100,50,10])while(v>=d){out.push(d);v-=d}return out};
 const gRound=()=>{
-  const C=CHG[S.lv],sum=a=>a.reduce((x,y)=>x+y,0);let pc;
-  do{gPrice=rnd(C.min/C.step,C.max/C.step)*C.step;pc=C.paid.find(a=>sum(a)>gPrice)}while(!pc||C.paid.some(a=>sum(a)===gPrice));
-  gPaid=sum(pc);gNeed=gPaid-gPrice;
-  gItem=pick(ITEMS);gTray=[];gLock=false;
+  const C=CHG[S.lv];
+  do{gPrice=rnd(C.min/C.step,C.max/C.step)*C.step}while(C.pay.includes(gPrice)||gPrice>=Math.max(...C.pay));
+  gItem=pick(ITEMS);gLock=false;gStage=1;gPaid=0;
   $('gEmo').innerHTML=art(gItem[0]);photoWire($('gEmo'));$('gPrice').textContent=won(gPrice);
-  $('gPaid').innerHTML=pc.map(money).join('');
-  $('gEq').classList.add('hide');
-  $('gEq').innerHTML=`<span>${gPaid.toLocaleString('ko-KR')}</span>−<span>${gPrice.toLocaleString('ko-KR')}</span>=<span class="q">?</span>`;
-  $('gWallet').innerHTML=C.wallet.map(v=>`<button data-v="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('');
-  gDraw();setTimeout(()=>speak(gItem[1]+'는 '+won(gPrice)+'이에요. 손님이 '+won(gPaid)+'을 냈어요. 거스름돈은 얼마일까요?'),300);
+  $('gPaid').innerHTML='<span class="qm" style="font-size:40px">?</span>';
+  $('gStep').textContent='무엇으로 낼까요?';$('gTray').innerHTML='';$('gCh').innerHTML='';
+  $('gEq').classList.add('hide');$('gHelp').classList.add('hide');
+  $('gWallet').innerHTML=C.pay.map(v=>`<button data-v="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('');
+  $('gWallet').classList.remove('hide');
+  setTimeout(()=>speak(gItem[1]+'는 '+won(gPrice)+'이에요. 어떤 돈으로 낼까요?'),300);
 };
-$('gWallet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gLock)return;clink();gTray.push(+b.dataset.v);gTray.sort((a,b)=>b-a);gDraw()});
-$('gTray').addEventListener('click',e=>{const s=e.target.closest('[data-i]');if(!s||gLock)return;gTray.splice(+s.dataset.i,1);gDraw()});
-$('gClr').onclick=()=>{if(gLock)return;gTray=[];gDraw()};
+const gAsk=()=>{
+  const C=CHG[S.lv];gStage=2;gNeed=gPaid-gPrice;
+  $('gPaid').innerHTML=money(gPaid);$('gWallet').classList.add('hide');
+  $('gStep').textContent='거스름돈은 얼마?';
+  const d=new Set([gNeed]),offs=[C.step,-C.step,C.step*2,-C.step*2,C.step*10,-C.step*10];
+  while(d.size<3){const v=gNeed+pick(offs);if(v>0&&v<gPaid)d.add(v)}
+  $('gCh').innerHTML=[...d].sort(()=>Math.random()-.5).map(v=>`<button class="ch" data-v="${v}">${won(v)}</button>`).join('');
+  $('gEq').innerHTML=`<span>${gPaid.toLocaleString('ko-KR')}</span>−<span>${gPrice.toLocaleString('ko-KR')}</span>=<span class="q">?</span>`;
+  $('gHelp').classList.remove('hide');
+  speak(won(gPaid)+'을 냈어요. 거스름돈은 얼마 받을까요?');
+};
+$('gWallet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gLock||gStage!==1)return;const v=+b.dataset.v;
+  if(v<=gPrice){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');tone(false);speak(v===gPrice?'딱 맞는 돈이 아니라 더 큰 돈을 내 볼까?':'돈이 모자라요. 더 큰 돈을 내 볼까?');return}
+  clink();gPaid=v;gAsk()});
+$('gCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gLock||gStage!==2)return;const v=+b.dataset.v;
+  if(v===gNeed){gLock=true;b.classList.add('good');$('gStep').textContent='받은 거스름돈';
+    $('gTray').innerHTML=breakDown(gNeed).map((x,i)=>`<span class="pop" style="animation-delay:${i*90}ms;display:inline-flex">${money(x)}</span>`).join('');
+    speak('거스름돈 '+won(gNeed)+'을 받았어요!');setTimeout(()=>win(gRound),1800)}
+  else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');tone(false);speak('다시 생각해 볼까?')}});
 $('gHelp').onclick=()=>{$('gEq').classList.remove('hide');speak(won(gPaid)+' 빼기 '+won(gPrice)+'는?')};
-$('gSpk').onclick=()=>speak(gItem[1]+'는 '+won(gPrice)+'이에요. 손님이 '+won(gPaid)+'을 냈어요');
+$('gSpk').onclick=()=>speak(gStage===1?gItem[1]+'는 '+won(gPrice)+'이에요. 어떤 돈으로 낼까요?':won(gPaid)+'을 냈어요. 거스름돈은 얼마 받을까요?');
 $('goChg').onclick=()=>{show('chg');gRound()};
 
 drawStars();drawMenu();
