@@ -43,6 +43,7 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 .lvb .big{font-size:clamp(44px,8vw,80px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.15)}
 .lvb .nm{font-size:24px;opacity:.95}
 .l1{background:var(--green)}.l2{background:var(--blue)}
+.ver{position:fixed;right:10px;bottom:6px;font-size:13px;opacity:.45}
 .stk{margin-top:16px;font-size:30px;background:var(--card);border-radius:24px;padding:8px 18px;max-width:900px;width:100%;text-align:center;min-height:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 <section class="scr on" id="home">
@@ -53,6 +54,7 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
     <button class="lvb l2" data-lv="10"><span class="ic">🦖</span><span class="big">1~10</span><span class="nm">2단계</span></button>
   </div>
   <div class="stk" id="stk" aria-label="모은 스티커"></div>
+  <div class="ver">v5</div>
 </section>
 
 <!-- 놀이 고르기 -->
@@ -352,6 +354,7 @@ function quiz(){
   lastType=t;
   $('stage').className='stage';
   G[t]();fit();
+  $('stage').querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',fit,{once:true})});
 }
 function good(msg){
   if(busy)return;busy=true;sYes();
@@ -400,11 +403,14 @@ function fit(){
   const st=$('stage');let f=st.querySelector(':scope>.fit');
   if(!f){f=document.createElement('div');f.className='fit';while(st.firstChild)f.appendChild(st.firstChild);st.appendChild(f)}
   f.classList.toggle('col',st.classList.contains('col'));
-  f.style.zoom=1;
+  const Z=window.CSS&&CSS.supports&&CSS.supports('zoom','0.5');
+  f.style.zoom=1;f.style.transform='';
   const s=Math.min(1,(st.clientHeight-8)/f.scrollHeight,(st.clientWidth-4)/f.scrollWidth);
-  f.style.zoom=s>0?s.toFixed(3):1;
+  if(!(s>0&&s<1))return;
+  if(Z)f.style.zoom=s.toFixed(3);else{f.style.transformOrigin='center center';f.style.transform=`scale(${s.toFixed(3)})`}
 }
 const zoomOf=el=>{const f=el.closest('.fit');return f?(+f.style.zoom||1):1};
+setTimeout(()=>{if($('play').classList.contains('on'))fit()},300);
 addEventListener('resize',()=>{if($('play').classList.contains('on'))fit()});
 const G={
   /* 몇 개일까 */
@@ -513,6 +519,6 @@ function finish(){
 renderStickers();
 }
 </script>
-<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}}catch(e){}</script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})})}}catch(e){}</script>
 </body>
 </html>
