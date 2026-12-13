@@ -100,13 +100,17 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 .ch:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .ch.bad{animation:shake .4s;background:#ffd5d0;color:#1d2b2a}.ch.good{background:var(--yel);color:#1d2b2a}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.target{font-size:clamp(40px,5vw,56px);background:var(--yel);color:#1d2b2a;border-radius:20px;text-align:center;padding:4px 10px;box-shadow:0 5px 0 #c99a00;white-space:nowrap}
+.cwal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;background:var(--card);border-radius:24px;padding:12px}
+.cwal button{background:none;padding:2px;border-radius:12px}.cwal button:active{transform:scale(.9)}
+.empty{font-size:90px;color:var(--soft);opacity:.5}
 .pop{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.3);opacity:0}}
 @media(max-width:760px){.play{grid-template-columns:1fr}.table{min-height:260px}}
 </style>
 <div class="play">
   <div class="table" id="cTable"></div>
   <div class="side">
-    <div class="ask"><button class="spk" id="cSpk" aria-label="듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="#1d2b2a"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>모두 얼마?</div>
+    <div class="ask"><button class="spk" id="cSpk" aria-label="듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="#1d2b2a"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button><span id="cAsk">모두 얼마?</span></div>
     <div class="side" id="cCh"></div>
   </div>
 </div>
@@ -329,26 +333,46 @@ const drawMenu=()=>{
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;save();drawMenu();speak(S.lv+'단계')});
 $('home').onclick=()=>{show('menu');drawMenu()};
 
-/* 얼마일까? */
-let cAns=0,cLock=false;
+/* 얼마일까? — 두 가지 문제가 섞여 나와요
+   pick: 돈을 보고 모두 얼마인지 고르기 / make: 금액을 보고 그만큼 동전·지폐를 내서 맞추기 */
+let cAns=0,cLock=false,cMode='pick',cTray=[];
 const cRound=()=>{
   const L=LV[S.lv];let pcs=[],n=rnd(L.nmin,L.nmax);
   for(let i=0;i<n;i++)pcs.push(pick(L.count));
-  pcs.sort((a,b)=>b-a);cAns=pcs.reduce((a,b)=>a+b,0);
+  pcs.sort((a,b)=>b-a);cAns=pcs.reduce((a,b)=>a+b,0);cLock=false;
+  cMode=Math.random()<.5?'pick':'make';
+  if(cMode==='make'){cTray=[];$('cAsk').textContent='만들어요!';
+    $('cCh').innerHTML=`<div class="target">${won(cAns)}</div><div class="cwal">${L.count.map(v=>`<button data-m="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('')}</div><div class="sum"><span class="now" id="cNow">0원</span><button class="clr" id="cClr" aria-label="모두 빼기"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+    cDraw(true);setTimeout(()=>speak(won(cAns)+'을 만들어 볼까요?'),300);return}
+  $('cAsk').textContent='모두 얼마?';
   const d=new Set([cAns]);const small=L.count[0],mid=L.count[1];
   const offs=[small,-small,mid,-mid,small*2,-small*2];
   while(d.size<3){const v=cAns+pick(offs);if(v>0)d.add(v)}
   const ch=[...d].sort(()=>Math.random()-.5);
   $('cTable').innerHTML=pcs.map((v,i)=>`<span class="pop" style="animation-delay:${i*70}ms;display:inline-flex">${money(v)}</span>`).join('');
   $('cCh').innerHTML=ch.map(v=>`<button class="ch" data-v="${v}">${won(v)}</button>`).join('');
-  cLock=false;setTimeout(()=>speak('모두 얼마일까요?'),300);
+  setTimeout(()=>speak('모두 얼마일까요?'),300);
+};
+const cDraw=first=>{
+  const t=cTray.reduce((a,b)=>a+b,0);
+  $('cTable').innerHTML=cTray.length?cTray.map((v,i)=>`<span data-i="${i}" style="display:inline-flex;cursor:pointer">${money(v)}</span>`).join(''):'<span class="empty">?</span>';
+  $('cNow').textContent=won(t);$('cNow').classList.toggle('over',t>cAns);
+  if(first)return;
+  if(t===cAns&&!cLock){cLock=true;speak(won(t)+', 딱 맞아요!');setTimeout(()=>win(cRound),700)}
+  else if(t>cAns)speak('너무 많아요. 돈을 빼 볼까?');
 };
 $('cCh').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||cLock)return;const v=+b.dataset.v;
+  const b=e.target.closest('button');if(!b||cLock)return;
+  if(cMode==='make'){
+    if(b.id==='cClr'){cTray=[];cDraw();return}
+    if(b.dataset.m){clink();cTray.push(+b.dataset.m);cTray.sort((x,y)=>y-x);cDraw()}
+    return}
+  const v=+b.dataset.v;
   if(v===cAns){cLock=true;b.classList.add('good');speak(won(v));setTimeout(()=>win(cRound),500)}
   else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');tone(false);speak('다시 세어 볼까?')}
 });
-$('cSpk').onclick=()=>speak('동전과 지폐를 모두 더하면 얼마일까요?');
+$('cTable').addEventListener('click',e=>{if(cMode!=='make'||cLock)return;const s=e.target.closest('[data-i]');if(!s)return;cTray.splice(+s.dataset.i,1);cDraw()});
+$('cSpk').onclick=()=>speak(cMode==='make'?won(cAns)+'을 만들어요. 돈을 눌러서 올려요':'동전과 지폐를 모두 더하면 얼마일까요?');
 $('goCount').onclick=()=>{show('count');cRound()};
 
 /* 물건 사기 */
