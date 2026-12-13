@@ -1,5 +1,5 @@
 // 유민이 숫자 놀이: 앱으로 설치하고, 인터넷이 없어도 열리도록 파일을 기기에 저장해 둡니다.
-const CACHE = 'yumin-numbers-v2';
+const CACHE = 'yumin-numbers-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
