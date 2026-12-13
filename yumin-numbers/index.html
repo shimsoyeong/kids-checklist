@@ -83,7 +83,9 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 
 <!-- 놀이 화면 -->
 <style>
-#play .stage{flex:1;width:100%;max-width:1100px;display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0}
+#play .stage{flex:1;min-height:0;width:100%;max-width:1100px;display:flex;align-items:center;justify-content:center;padding:10px 0;overflow:hidden}
+.fit{display:flex;align-items:center;justify-content:center;gap:24px;width:100%;flex:none}
+.fit.col{flex-direction:column}
 .panel{background:var(--card);border-radius:36px;padding:18px;box-shadow:0 9px 0 #d9a800;display:flex;align-items:center;justify-content:center}
 .digit{font-size:clamp(110px,22vw,230px);line-height:1;color:var(--red);text-shadow:0 7px 0 rgba(0,0,0,.12)}
 .word{font-size:clamp(30px,5vw,48px);text-align:center}
@@ -109,7 +111,7 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 .dot{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6)}
 .dot.on{background:var(--red)}.dot.ok{background:var(--green)}
 .ask{font-size:clamp(70px,14vw,140px);line-height:1}
-@media(max-width:760px) and (orientation:portrait){#play .stage{flex-direction:column}}
+@media(max-width:760px) and (orientation:portrait){.fit{flex-direction:column}}
 /* 풍선 */
 .sky{position:relative;width:100%;height:100%;min-height:46vh;background:var(--sky);border-radius:36px;box-shadow:0 9px 0 #4aa6d6;overflow:hidden}
 .bw{position:absolute;transform:translate(-50%,-50%)}
@@ -148,6 +150,26 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 .side .box{width:100%}
 .side{padding:10px}
 @media(max-width:760px){.box{width:min(440px,86vw)}}
+/* 화면 높이에 맞춰 바구니·집 크기 조절 (작은 태블릿) */
+.box.basket{width:min(440px,44vw,calc((100vh - 400px)*1.395));width:min(440px,44vw,calc((100dvh - 400px)*1.395))}
+.box.house{width:min(440px,44vw,calc((100vh - 400px)*1.111));width:min(440px,44vw,calc((100dvh - 400px)*1.111))}
+.side .box.basket{width:min(100%,calc((100vh - 250px)*1.395));width:min(100%,calc((100dvh - 250px)*1.395))}
+.side .box.house{width:min(100%,calc((100vh - 250px)*1.111));width:min(100%,calc((100dvh - 250px)*1.111))}
+.side{min-height:0}
+@media(max-height:760px){
+ .scr{padding-top:8px;padding-bottom:8px}
+ .top{min-height:52px}.round{width:52px;height:52px;font-size:28px}.stars{font-size:22px;padding:5px 14px}
+ #play .stage{padding:4px 0}.fit{gap:12px}
+ .goal{padding:0 16px;gap:8px}.goal .digit{font-size:54px}.goal .gi{height:50px}
+ .okb{padding:6px 26px;font-size:24px}
+ .nav{min-height:56px}.arrow{width:60px;height:60px;font-size:30px}.dot{width:16px;height:16px}
+ .tray{min-height:0;padding:10px}
+ .box.basket{width:min(440px,44vw,calc((100vh - 300px)*1.395));width:min(440px,44vw,calc((100dvh - 300px)*1.395))}
+ .box.house{width:min(440px,44vw,calc((100vh - 300px)*1.111));width:min(440px,44vw,calc((100dvh - 300px)*1.111))}
+ .side .box.basket{width:min(100%,calc((100vh - 190px)*1.395));width:min(100%,calc((100dvh - 190px)*1.395))}
+ .side .box.house{width:min(100%,calc((100vh - 190px)*1.111));width:min(100%,calc((100dvh - 190px)*1.111))}
+}
+
 /* 기차 */
 .train{display:flex;gap:clamp(4px,1vw,10px);align-items:flex-end;justify-content:center;flex-wrap:wrap}
 .eng{font-size:clamp(70px,12vw,120px);line-height:1}
@@ -312,6 +334,7 @@ function learn(){
   $('prev').hidden=idx===1;$('next').hidden=false;
   $('dots').innerHTML=Array.from({length:max},(_,i)=>`<span class="dot ${i+1===idx?'on':i+1<idx?'ok':''}"></span>`).join('');
   speak(`${NAT[idx]}! ${name}${iga(name)} ${COUNTWORD[idx]} ${unit}! 하나씩 눌러서 세어 봐!`);
+  fit();
   bindCount(idx,()=>{sYes();speak(`${NAT[idx]}! 숫자 ${SINO[idx]}! 잘했어요!`);$('stage').querySelector('.digit').classList.add('pop')});
 }
 
@@ -328,7 +351,7 @@ function quiz(){
   if(act==='mix'){do{t=pick(TYPES)}while(t===lastType)}
   lastType=t;
   $('stage').className='stage';
-  G[t]();
+  G[t]();fit();
 }
 function good(msg){
   if(busy)return;busy=true;sYes();
@@ -368,9 +391,21 @@ function layout(kind,pile){
 }
 function fly(from,el){
   try{const a=from.getBoundingClientRect(),b=el.getBoundingClientRect();
-  el.style.transition='none';el.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`;
+  const z=zoomOf(el);el.style.transition='none';el.style.transform=`translate(${(a.left-b.left)/z}px,${(a.top-b.top)/z}px) scale(${a.width/b.width})`;
   void el.offsetWidth;el.style.transition='transform .5s cubic-bezier(.3,1.35,.55,1),left .3s,bottom .3s';el.style.transform='';}catch(e){}
 }
+
+/* 화면 맞춤: 놀이 화면이 기기보다 크면 자동으로 줄여서 잘리지 않게 함 */
+function fit(){
+  const st=$('stage');let f=st.querySelector(':scope>.fit');
+  if(!f){f=document.createElement('div');f.className='fit';while(st.firstChild)f.appendChild(st.firstChild);st.appendChild(f)}
+  f.classList.toggle('col',st.classList.contains('col'));
+  f.style.zoom=1;
+  const s=Math.min(1,(st.clientHeight-8)/f.scrollHeight,(st.clientWidth-4)/f.scrollWidth);
+  f.style.zoom=s>0?s.toFixed(3):1;
+}
+const zoomOf=el=>{const f=el.closest('.fit');return f?(+f.style.zoom||1):1};
+addEventListener('resize',()=>{if($('play').classList.contains('on'))fit()});
 const G={
   /* 몇 개일까 */
   count(){
