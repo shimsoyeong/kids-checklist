@@ -71,7 +71,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
     <button class="mode" id="goShop"><div class="pic" id="picShop"></div><b>가게 놀이</b></button>
     <button class="mode" id="goChg"><div class="pic" id="picChg"></div><b>거스름돈</b></button>
   </div>
-  <p class="note">1단계: 10원·100원 &nbsp;|&nbsp; 2단계: 10·50·100·500원 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
+  <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
 </section>
 
 <style>
@@ -190,13 +190,13 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 {
 const $=id=>document.getElementById(id);
 const LV={
-  1:{count:[10,100],nmin:2,nmax:5,wallet:[10,100],pstep:10,pmin:20,pmax:300},
+  1:{count:[10,50,100,500],nmin:2,nmax:4,wallet:[10,50,100,500],pstep:10,pmin:20,pmax:500},
   2:{count:[10,50,100,500],nmin:3,nmax:6,wallet:[10,50,100,500],pstep:10,pmin:60,pmax:1000},
   3:{count:[100,500,1000,5000],nmin:3,nmax:6,wallet:[100,500,1000,5000],pstep:100,pmin:700,pmax:9900}
 };
 /* 거스름돈: 물건 값보다 큰 돈 중 가장 작은 돈을 손님이 내요 (진짜 가게처럼) */
 const CHG={
-  1:{paid:[[100],[100,100],[100,100,100],[100,100,100,100],[100,100,100,100,100]],min:30,max:470,step:10,wallet:[10,100]},
+  1:{paid:[[100],[500]],min:30,max:470,step:10,wallet:[10,50,100]},
   2:{paid:[[500],[1000]],min:60,max:990,step:10,wallet:[10,50,100,500]},
   3:{paid:[[1000],[5000],[10000]],min:300,max:9900,step:100,wallet:[100,500,1000,5000]}
 };
