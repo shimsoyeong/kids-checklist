@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>유민이 숫자 놀이</title>
+<meta name="claude:search" content="유아용 숫자 배우기 게임. 1~5 단계와 1~10 단계로 나뉘어 있고, 사물을 하나씩 눌러 세어 보기, 몇 개인지 맞히기, 들려주는 숫자 찾기 놀이를 소리 안내와 함께 합니다. 밝은 노란색 화면에 큰 버튼과 스티커 보상이 있는 아이용 학습 게임입니다.">
+<meta name="theme-color" content="#ffd84d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd84d;--sky:#7fd3ff;--ink:#3a2a12;--card:#fffaf0;--red:#ff5a5a;--green:#3cc46b;--blue:#3d8bff;--orange:#ff9a2e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.3 'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 16px 16px}
+.scr.on{display:flex}
+.top{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px}
+.round{width:64px;height:64px;border-radius:50%;background:var(--card);box-shadow:0 5px 0 #d9a800;font-size:34px;display:grid;place-items:center;flex:none}
+.round:active{transform:translateY(4px);box-shadow:0 1px 0 #d9a800}
+.stars{font-size:26px;background:var(--card);border-radius:40px;padding:8px 18px;box-shadow:0 5px 0 #d9a800;white-space:nowrap}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 첫 화면 -->
+<style>
+#home h1{font-size:clamp(38px,7vw,64px);margin:10px 0 4px;font-weight:400;text-align:center;color:#5a3b00}
+#home .sub{font-size:22px;margin:0 0 18px;opacity:.75}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;width:100%;max-width:900px;flex:1;max-height:420px}
+.lvb{border-radius:36px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 0 rgba(0,0,0,.18);color:#fff}
+.lvb:active{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.lvb .ic{font-size:clamp(60px,12vw,110px);animation:bob 2.4s ease-in-out infinite}
+.lvb .big{font-size:clamp(44px,8vw,80px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.lvb .nm{font-size:24px;opacity:.95}
+.l1{background:var(--green)}.l2{background:var(--blue)}
+.stk{margin-top:16px;font-size:30px;background:var(--card);border-radius:24px;padding:8px 18px;max-width:900px;width:100%;text-align:center;min-height:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+<section class="scr on" id="home">
+  <h1>유민이 숫자 놀이</h1>
+  <p class="sub">하나, 둘, 셋! 같이 세어 볼까?</p>
+  <div class="lv">
+    <button class="lvb l1" data-lv="5"><span class="ic">🐣</span><span class="big">1~5</span><span class="nm">1단계</span></button>
+    <button class="lvb l2" data-lv="10"><span class="ic">🦖</span><span class="big">1~10</span><span class="nm">2단계</span></button>
+  </div>
+  <div class="stk" id="stk" aria-label="모은 스티커"></div>
+</section>
+
+<!-- 놀이 고르기 -->
+<style>
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:16px;width:100%;max-width:1100px;flex:1;max-height:480px;margin:10px 0 12px}
+.act{background:var(--card);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 0 #d9a800;padding:8px}
+.act:active{transform:translateY(6px);box-shadow:0 2px 0 #d9a800}
+.act .ic{font-size:clamp(44px,7.5vw,82px);line-height:1.1}
+.act .nm{font-size:clamp(18px,2.4vw,26px);text-align:center}
+.act.mix{background:var(--red);color:#fff;box-shadow:0 8px 0 #c23434}
+#menu h2{font-size:clamp(30px,5vw,46px);margin:0;font-weight:400}
+#menu{overflow-y:auto}
+@media(max-width:640px){.acts{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;grid-auto-rows:auto}.act{padding:14px 8px}}
+</style>
+<section class="scr" id="menu">
+  <div class="top"><button class="round" data-go="home" aria-label="처음으로">🏠</button><h2 id="mtitle">1~5</h2><span style="width:64px"></span></div>
+  <div class="acts">
+    <button class="act" data-act="learn"><span class="ic">👆</span><span class="nm">숫자 배우기</span></button>
+    <button class="act" data-act="count"><span class="ic">🍬</span><span class="nm">몇 개일까?</span></button>
+    <button class="act" data-act="find"><span class="ic">🔍</span><span class="nm">숫자 찾기</span></button>
+    <button class="act" data-act="balloon"><span class="ic">🎈</span><span class="nm">풍선 터뜨리기</span></button>
+    <button class="act" data-act="basket"><span class="ic">🧺</span><span class="nm">바구니 담기</span></button>
+    <button class="act" data-act="more"><span class="ic">⚖️</span><span class="nm">어느 쪽이 많을까</span></button>
+    <button class="act" data-act="missing"><span class="ic">🚂</span><span class="nm">빠진 숫자</span></button>
+    <button class="act mix" data-act="mix"><span class="ic">🎲</span><span class="nm">골고루</span></button>
+  </div>
+</section>
+
+<!-- 놀이 화면 -->
+<style>
+#play .stage{flex:1;width:100%;max-width:1100px;display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0}
+.panel{background:var(--card);border-radius:36px;padding:18px;box-shadow:0 9px 0 #d9a800;display:flex;align-items:center;justify-content:center}
+.digit{font-size:clamp(110px,22vw,230px);line-height:1;color:var(--red);text-shadow:0 7px 0 rgba(0,0,0,.12)}
+.word{font-size:clamp(30px,5vw,48px);text-align:center}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:min(34vw,300px)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,14px)}
+.obj{font-size:clamp(40px,8vw,78px);width:clamp(58px,11vw,104px);aspect-ratio:1;border-radius:24px;background:#fff3cf;display:grid;place-items:center;position:relative;line-height:1}
+.obj.done{background:#c9f5d6}
+.obj.done::after{content:attr(data-n);position:absolute;top:-8px;right:-6px;background:var(--green);color:#fff;font-size:22px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.obj.pop,.opt.pop{animation:pop .35s}
+.opts{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;flex-wrap:wrap}
+.opt{font-size:clamp(70px,13vw,130px);line-height:1;width:clamp(110px,20vw,190px);aspect-ratio:1;border-radius:34px;color:#fff;box-shadow:0 9px 0 rgba(0,0,0,.2);display:grid;place-items:center}
+.opt:active{transform:translateY(6px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.opt.no{opacity:.3;animation:shake .4s}
+.opt.yes{outline:8px solid #fff}
+.c0{background:var(--red)}.c1{background:var(--blue)}.c2{background:var(--green)}.c3{background:var(--orange)}
+.col{flex-direction:column}
+.nav{width:100%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;min-height:80px}
+.arrow{width:84px;height:84px;border-radius:50%;background:var(--blue);color:#fff;font-size:44px;box-shadow:0 7px 0 #1e5fc4;display:grid;place-items:center}
+.arrow:active{transform:translateY(5px);box-shadow:0 2px 0 #1e5fc4}
+.arrow[hidden]{visibility:hidden;display:grid}
+.dots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6)}
+.dot.on{background:var(--red)}.dot.ok{background:var(--green)}
+.ask{font-size:clamp(70px,14vw,140px);line-height:1}
+@media(max-width:760px) and (orientation:portrait){#play .stage{flex-direction:column}}
+/* 풍선 */
+.sky{position:relative;width:100%;height:100%;min-height:46vh;background:var(--sky);border-radius:36px;box-shadow:0 9px 0 #4aa6d6;overflow:hidden}
+.bw{position:absolute;transform:translate(-50%,-50%)}
+.bal{width:clamp(70px,11vw,112px);aspect-ratio:.86;border-radius:50% 50% 46% 46%;color:#fff;font-size:clamp(38px,6.4vw,64px);display:grid;place-items:center;box-shadow:inset -9px -11px 0 rgba(0,0,0,.13);animation:bob 2.6s ease-in-out infinite;position:relative;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.bal::after{content:'';position:absolute;top:100%;left:50%;width:2px;height:30px;background:rgba(0,0,0,.3)}
+.bal.gone{animation:boom .3s forwards;pointer-events:none}
+.bal.no{animation:shake .4s}
+@keyframes boom{to{transform:scale(1.7);opacity:0}}
+/* 바구니 */
+.goal{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:30px;padding:6px 26px;box-shadow:0 7px 0 #d9a800}
+.goal .digit{font-size:clamp(70px,12vw,120px)}
+.goal .bi{font-size:clamp(60px,10vw,100px)}
+.bk{display:flex;gap:18px;align-items:stretch;justify-content:center;flex-wrap:wrap;width:100%}
+.tray,.bin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;padding:14px;border-radius:30px;flex:1 1 300px;max-width:520px;min-height:170px}
+.tray{background:var(--card);box-shadow:0 8px 0 #d9a800}
+.bin{background:#fff8e1;border:6px dashed #d9a800}
+.sm{width:clamp(52px,8.5vw,84px);font-size:clamp(34px,6vw,60px)}
+.okb{background:var(--green);color:#fff;border-radius:34px;padding:12px 34px;font-size:clamp(28px,4.5vw,40px);box-shadow:0 8px 0 #25934c}
+.okb:active{transform:translateY(6px);box-shadow:0 2px 0 #25934c}
+/* 많을까 */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:100%}
+.side{background:var(--card);border-radius:34px;padding:16px;box-shadow:0 9px 0 #d9a800;display:grid;place-items:center;min-height:42vh}
+.side .obj{width:clamp(42px,7.5vw,84px);font-size:clamp(30px,5.6vw,60px);background:none}
+.side.no{opacity:.35;animation:shake .4s}.side.yes{outline:8px solid var(--green)}
+/* 기차 */
+.train{display:flex;gap:clamp(4px,1vw,10px);align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.eng{font-size:clamp(70px,12vw,120px);line-height:1}
+.car{width:clamp(62px,11vw,112px);aspect-ratio:1.05;background:var(--blue);color:#fff;border-radius:18px 18px 10px 10px;font-size:clamp(40px,7vw,72px);display:grid;place-items:center;position:relative;margin-bottom:16px}
+.car::after{content:'';position:absolute;bottom:-16px;left:14%;right:14%;height:22px;background:radial-gradient(circle at 18% 50%,#333 9px,transparent 10px),radial-gradient(circle at 82% 50%,#333 9px,transparent 10px)}
+.car.q{background:#fff;color:var(--red);border:5px dashed var(--red)}
+.car.pop{animation:pop .4s}
+</style>
+<section class="scr" id="play">
+  <div class="top"><button class="round" id="back" aria-label="뒤로">↩️</button><div class="stars" id="score">⭐ 0</div><button class="round" id="say" aria-label="다시 듣기">🔊</button></div>
+  <div class="stage" id="stage"></div>
+  <div class="nav"><button class="arrow" id="prev" aria-label="이전">◀</button><div class="dots" id="dots"></div><button class="arrow" id="next" aria-label="다음">▶</button></div>
+</section>
+
+<!-- 칭찬 화면 -->
+<style>
+#win{justify-content:center;gap:14px;background:var(--sky)}
+#win .big{font-size:clamp(110px,20vw,200px);animation:bob 1.6s ease-in-out infinite}
+#win h2{font-size:clamp(40px,7vw,64px);margin:0;font-weight:400;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+#win .row{display:flex;gap:18px;margin-top:10px}
+.wb{border-radius:28px;padding:16px 26px;font-size:30px;background:var(--card);box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.wb:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.conf{position:fixed;top:-40px;font-size:34px;pointer-events:none;animation:fall linear forwards;z-index:9}
+</style>
+<section class="scr" id="win">
+  <div class="big" id="wsticker">🦁</div>
+  <h2>참 잘했어요!</h2>
+  <div class="stars" id="wstars">⭐⭐⭐⭐⭐</div>
+  <div class="row"><button class="wb" id="again">🔁 또 하기</button><button class="wb" data-go="menu">🏠 그만</button></div>
+</section>
+
+<script>
+{
+const NAT=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+const SINO=['','일','이','삼','사','오','육','칠','팔','구','십'];
+const COUNTWORD=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+const THEMES={
+  snack:[['🍬','사탕'],['🍫','초콜릿'],['🍪','과자'],['🍭','막대사탕'],['🍩','도넛'],['🧁','컵케이크'],['🍦','아이스크림'],['🍰','케이크'],['🥨','프레첼'],['🍡','경단']],
+  animal:[['🐶','강아지'],['🐱','고양이'],['🐰','토끼'],['🐻','곰'],['🐼','판다'],['🐥','병아리'],['🐸','개구리'],['🐷','돼지'],['🦁','사자'],['🐯','호랑이']]
+};
+const iga=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'이':'가'};
+const STICKERS=['🦁','🐯','🐻','🐼','🐨','🐰','🦊','🐵','🐧','🦒','🐳','🦄','🐙','🦋','🐢','🚜','🚓','✈️','🚁','⛵'];
+const PRAISE=['잘했어요!','최고야!','딩동댕!','맞았어요!','멋져요!','우와, 대단해!'];
+const RETRY=['다시 세어 볼까?','한 번 더 해 볼까?','괜찮아, 다시 해 보자!'];
+const ROUNDS=5;
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'을':'를'};
+
+let save={stickers:[]};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem('yumin-num'))||{})}catch(e){}
+const store=()=>{try{localStorage.setItem('yumin-num',JSON.stringify(save))}catch(e){}};
+/* 판마다 간식 또는 동물 중 하나를 고르고, 그 안에서 그림 하나만 씀 (섞이지 않음) */
+let lastEmo='';
+function pickObj(){
+  const animal=Math.random()<.5;let o;
+  do{o=pick(animal?THEMES.animal:THEMES.snack)}while(o[0]===lastEmo);
+  lastEmo=o[0];return [o[0],o[1],animal?'마리':'개'];
+}
+
+/* 소리 */
+let voice=null;
+const loadVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/ko/i.test(x.lang)&&/female|여|Yuna|Google/i.test(x.name))||v.find(x=>/ko/i.test(x.lang))||null}catch(e){}};
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+let lastSay='';
+function speak(t,keep=true){
+  if(keep)lastSay=t;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}
+}
+let ac=null;
+function tone(fs,d=.12,type='sine'){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;
+  fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*2);t+=d})}catch(e){}
+}
+const sTap=()=>tone([660],.08,'triangle');
+const sYes=()=>tone([523,659,784,1047],.11,'triangle');
+const sNo=()=>tone([220,180],.15,'square');
+
+function confetti(){
+  const set=['⭐','🎉','🎈','✨','💛','🌟'];
+  for(let i=0;i<22;i++){const s=document.createElement('div');s.className='conf';s.textContent=pick(set);s.style.left=rnd(100)+'vw';s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}
+}
+
+/* 화면 전환 */
+let max=5,act='learn',idx=1,round=0,stars=0,results=[],answer=0,busy=false;
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='home')renderStickers()}
+function renderStickers(){$('stk').textContent=save.stickers.length?'내 스티커 '+save.stickers.slice(-14).join(''):'🎁 놀이를 다 하면 스티커를 받아요!'}
+
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{max=+b.dataset.lv;$('mtitle').textContent='1~'+max;sTap();speak(max===5?'일부터 오까지!':'일부터 십까지!');show('menu')});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{gen++;sTap();try{speechSynthesis.cancel()}catch(e){}show(b.dataset.go)});
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{sTap();start(b.dataset.act)});
+$('back').onclick=()=>{gen++;sTap();try{speechSynthesis.cancel()}catch(e){}show('menu')};
+$('say').onclick=()=>{if(lastSay)speak(lastSay)};
+$('again').onclick=()=>{sTap();start(act)};
+$('prev').onclick=()=>{if(act==='learn'&&idx>1){sTap();idx--;learn()}};
+$('next').onclick=()=>{if(act!=='learn')return;sTap();if(idx<max){idx++;learn()}else finish()};
+
+let gen=0;
+function start(a){gen++;busy=false;act=a;idx=1;round=0;stars=0;results=[];lastType='';$('score').textContent='⭐ 0';show('play');
+  if(a==='learn')learn();else quiz()}
+
+function objGrid(n,emo,tag='button',cls=''){
+  return `<div class="grid">${Array.from({length:n},(_,i)=>`<${tag} class="obj ${cls}" data-i="${i}" aria-label="${emo}">${emo}</${tag}>`).join('')}</div>`;
+}
+/* 세면서 누르기: 누른 순서대로 하나, 둘, 셋 */
+function bindCount(n,done){
+  let c=0;
+  $('stage').querySelectorAll('.obj').forEach(o=>o.onclick=()=>{
+    if(o.classList.contains('done'))return;
+    c++;o.classList.add('done','pop');o.dataset.n=c;sTap();speak(NAT[c],false);
+    setTimeout(()=>o.classList.remove('pop'),400);
+    if(c===n&&done)setTimeout(done,700);
+  });
+}
+
+/* 숫자 배우기 */
+function learn(){
+  const [emo,name,unit]=pickObj();
+  $('stage').className='stage';
+  $('stage').innerHTML=`<div class="panel dcol"><div class="digit">${idx}</div><div class="word">${NAT[idx]}</div></div><div class="panel">${objGrid(idx,emo)}</div>`;
+  $('prev').hidden=idx===1;$('next').hidden=false;
+  $('dots').innerHTML=Array.from({length:max},(_,i)=>`<span class="dot ${i+1===idx?'on':i+1<idx?'ok':''}"></span>`).join('');
+  speak(`${NAT[idx]}! ${name}${iga(name)} ${COUNTWORD[idx]} ${unit}! 하나씩 눌러서 세어 봐!`);
+  bindCount(idx,()=>{sYes();speak(`${NAT[idx]}! 숫자 ${SINO[idx]}! 잘했어요!`);$('stage').querySelector('.digit').classList.add('pop')});
+}
+
+/* 문제 놀이 공통 */
+const TYPES=['count','find','balloon','basket','more','missing'];
+let lastType='',miss=false;
+const newN=()=>{let n;do{n=1+rnd(max)}while(n===answer&&max>1);answer=n;return n};
+const eunneun=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'은':'는'};
+function quiz(){
+  busy=false;miss=false;
+  $('prev').hidden=true;$('next').hidden=true;
+  $('dots').innerHTML=Array.from({length:ROUNDS},(_,i)=>`<span class="dot ${results[i]===true?'ok':i===round?'on':''}"></span>`).join('');
+  let t=act;
+  if(act==='mix'){do{t=pick(TYPES)}while(t===lastType)}
+  lastType=t;
+  $('stage').className='stage';
+  G[t]();
+}
+function good(msg){
+  if(busy)return;busy=true;sYes();
+  results[round]=!miss;if(!miss){stars++;$('score').textContent='⭐ '+stars}
+  speak(`${pick(PRAISE)} ${msg}`);round++;
+  const g=gen;setTimeout(()=>{if(g!==gen)return;if(round>=ROUNDS)finish();else quiz()},2600);
+}
+function bad(msg,el,cls='no'){
+  miss=true;sNo();speak(msg);
+  if(el){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+}
+function optsHtml(n){
+  const k=max===5?3:4;const set=new Set([n]);while(set.size<k)set.add(1+rnd(max));
+  return `<div class="opts">${shuffle([...set]).map((v,i)=>`<button class="opt c${i%4}" data-v="${v}">${v}</button>`).join('')}</div>`;
+}
+function bindOpts(n,wrong){
+  $('stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(busy||b.classList.contains('no'))return;
+    const v=+b.dataset.v;
+    if(v===n){b.classList.add('yes','pop');good(`${NAT[n]}, ${n}!`)}
+    else{miss=true;sNo();b.classList.add('no');speak(wrong(v))}
+  });
+}
+
+const G={
+  /* 몇 개일까 */
+  count(){
+    const n=newN(),[emo,name,unit]=pickObj();
+    $('stage').innerHTML=`<div class="panel">${objGrid(n,emo)}</div><div class="dcol">${optsHtml(n)}</div>`;
+    speak(`${name}${iga(name)} 몇 ${unit}일까? 하나씩 세어 보고, 숫자를 눌러 봐!`);
+    bindCount(n);bindOpts(n,()=>pick(RETRY));
+  },
+  /* 숫자 찾기 */
+  find(){
+    const n=newN();
+    $('stage').classList.add('col');
+    $('stage').innerHTML=`<div class="ask">👂</div>${optsHtml(n)}`;
+    speak(`${NAT[n]}${josa(NAT[n])} 찾아 봐!`);
+    bindOpts(n,v=>`이건 ${NAT[v]}. ${NAT[n]}${josa(NAT[n])} 찾아 봐!`);
+  },
+  /* 풍선 순서대로 터뜨리기 */
+  balloon(){
+    const n=max===5?3+rnd(3):5+rnd(6);
+    const cols=Math.min(n,5),rows=Math.ceil(n/cols);
+    const cells=shuffle(Array.from({length:cols*rows},(_,i)=>i)).slice(0,n);
+    const colors=['#ff5a5a','#3d8bff','#3cc46b','#ff9a2e','#b267ff','#ff6fb5'];
+    $('stage').innerHTML=`<div class="sky">${cells.map((c,i)=>{
+      const x=((c%cols)+.5)/cols*100+(Math.random()*8-4),y=(Math.floor(c/cols)+.5)/rows*86+4+(Math.random()*6-3);
+      return `<span class="bw" style="left:${x}%;top:${y}%"><button class="bal" data-v="${i+1}" style="background:${pick(colors)};animation-delay:-${(Math.random()*2.5).toFixed(2)}s">${i+1}</button></span>`}).join('')}</div>`;
+    let next=1;
+    speak(`풍선을 하나부터 차례대로 터뜨려 봐! 하나는 어디 있을까?`);
+    $('stage').querySelectorAll('.bal').forEach(b=>b.onclick=()=>{
+      if(busy)return;const v=+b.dataset.v;
+      if(v===next){
+        b.classList.add('gone');tone([880,440],.06,'square');speak(NAT[v],false);next++;
+        if(next>n){const g=gen;setTimeout(()=>{if(g===gen)good(`하나부터 ${NAT[n]}까지 다 터뜨렸어요!`)},600)}
+      }else bad(`이건 ${NAT[v]}. 다음은 ${NAT[next]}! ${NAT[next]}${josa(NAT[next])} 찾아 봐!`,b);
+    });
+  },
+  /* 바구니 담기 */
+  basket(){
+    const n=newN(),[emo,name,unit]=pickObj(),bi=unit==='개'?'🧺':'🏠';
+    const tray=max===5?7:12;
+    $('stage').classList.add('col');
+    $('stage').innerHTML=`<div class="goal"><span class="digit">${n}</span><span class="bi">${bi}</span></div>
+      <div class="bk"><div class="tray" id="tray">${Array.from({length:tray},()=>`<button class="obj sm">${emo}</button>`).join('')}</div><div class="bin" id="bin"></div></div>
+      <button class="okb" id="okb">✔ 다 했어요</button>`;
+    const say=unit==='개'?`${name} ${COUNTWORD[n]} 개를 바구니에 담아 줘!`:`${name} ${COUNTWORD[n]} 마리를 집에 들여보내 줘!`;
+    speak(say);
+    const cnt=()=>$('bin').children.length;
+    $('stage').querySelectorAll('.sm').forEach(o=>o.onclick=()=>{
+      if(busy)return;sTap();
+      if(o.parentNode.id==='tray'){$('bin').appendChild(o);speak(NAT[cnt()]||String(cnt()),false)}
+      else{$('tray').appendChild(o);speak(cnt()?`빼기! 이제 ${NAT[cnt()]||cnt()}`:'하나도 없어요',false)}
+      o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');
+    });
+    $('okb').onclick=()=>{
+      if(busy)return;const c=cnt();
+      if(c===n)good(`${name} ${COUNTWORD[n]} ${unit}!`);
+      else if(c<n)bad(`지금은 ${NAT[c]||'영'}. 조금 더 넣어 볼까? ${COUNTWORD[n]} ${unit}야!`,$('bin'),'pop');
+      else bad(`너무 많아! ${NAT[c]}${eunneun(NAT[c])} 많아요. ${COUNTWORD[n]} ${unit}만 넣어 줘!`,$('bin'),'pop');
+    };
+  },
+  /* 어느 쪽이 많을까 */
+  more(){
+    let a,b;do{a=1+rnd(max);b=1+rnd(max)}while(Math.abs(a-b)<(max===5?1:2));
+    const [emo,name,unit]=pickObj(),few=Math.random()<.3;
+    const want=few?Math.min(a,b):Math.max(a,b),other=few?Math.max(a,b):Math.min(a,b);
+    $('stage').innerHTML=`<div class="two">${[a,b].map(v=>`<button class="side" data-v="${v}">${objGrid(v,emo,'span')}</button>`).join('')}</div>`;
+    speak(few?`어느 쪽이 더 적을까? 적은 쪽을 눌러 봐!`:`어느 쪽이 더 많을까? 많은 쪽을 눌러 봐!`);
+    $('stage').querySelectorAll('.side').forEach(s=>s.onclick=()=>{
+      if(busy||s.classList.contains('no'))return;
+      if(+s.dataset.v===want){s.classList.add('yes');good(`${NAT[want]}${eunneun(NAT[want])} ${NAT[other]}보다 ${few?'적어요':'많아요'}!`)}
+      else{s.classList.add('no');bad(`음, 다시 세어 볼까? ${few?'적은':'많은'} 쪽은 어디일까?`)}
+    });
+  },
+  /* 빠진 숫자 (기차) */
+  missing(){
+    const len=5,s=1+rnd(max-len+1),seq=Array.from({length:len},(_,i)=>s+i);
+    let hole;do{hole=rnd(len)}while(seq[hole]===answer&&len>1);
+    const n=seq[hole];answer=n;
+    $('stage').classList.add('col');
+    $('stage').innerHTML=`<div class="train"><span class="eng">🚂</span>${seq.map((v,i)=>`<span class="car ${i===hole?'q':''}">${i===hole?'?':v}</span>`).join('')}</div>${optsHtml(n)}`;
+    speak(`${seq.map((v,i)=>i===hole?'음…':NAT[v]).join(', ')}. 기차에 빠진 숫자는 뭘까?`);
+    $('stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(busy||b.classList.contains('no'))return;
+      const v=+b.dataset.v;
+      if(v===n){b.classList.add('yes','pop');const q=$('stage').querySelector('.car.q');q.textContent=n;q.classList.remove('q');q.classList.add('pop');good(seq.map(x=>NAT[x]).join(', ')+'!')}
+      else{miss=true;sNo();b.classList.add('no');speak(`${NAT[v]}${eunneun(NAT[v])} 아니야. 다시 처음부터 세어 볼까? ${seq.slice(0,hole).map(x=>NAT[x]).join(', ')||'맨 앞 숫자는?'}…`)}
+    });
+  }
+};
+
+function finish(){
+  const st=pick(STICKERS);save.stickers.push(st);store();
+  $('wsticker').textContent=st;
+  const s=Math.max(stars,1);
+  $('wstars').textContent=act==='learn'?'⭐⭐⭐⭐⭐':('⭐'.repeat(s)+'☆'.repeat(ROUNDS-s));
+  show('win');confetti();sYes();
+  speak(act==='learn'?`우와! ${NAT[max]}까지 다 세었어요! 스티커 받아요!`:`참 잘했어요! 스티커 받아요!`);
+}
+renderStickers();
+}
+</script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}}catch(e){}</script>
+</body>
+</html>
