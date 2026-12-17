@@ -75,7 +75,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
     <button class="mode" id="goShop"><div class="pic" id="picShop"></div><b>물건 사기</b></button>
     <button class="mode" id="goChg"><div class="pic" id="picChg"></div><b>거스름돈</b></button>
   </div>
-  <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
+  <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 물건 사기는 단계 없이 진짜 편의점 과자·젤리 가격(대략)으로 해요 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
 </section>
 
 <style>
@@ -137,6 +137,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 .wallet{margin-top:22px;background:var(--card);border-radius:30px;padding:16px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;box-shadow:0 8px 0 rgba(0,0,0,.12)}
 .wallet button{background:none;padding:4px;border-radius:12px;transition:transform .1s}
 .wallet button:active{transform:scale(.9)}
+.nm{font-size:28px;margin-top:4px;color:var(--ink)}
 .hint{text-align:center;color:var(--soft);font-size:15px;margin:8px 0 0}
 @media(max-width:760px){.shopTop{grid-template-columns:1fr}.item .emo{font-size:90px}}
 </style>
@@ -272,8 +273,8 @@ notebook:`<defs>${lg('nb','#4f8fe8','#2a5fb0',1,1)}</defs>${sh}
 ${[18,30,42,54,66,78].map(y=>`<path d="M20 ${y}h8" stroke="#c9ccd1" stroke-width="3" stroke-linecap="round"/>`).join('')}${hl(60,20,10,4,0)}`
 };
 /* 실제 사진(Unsplash). 사진을 못 불러오면(오프라인 등) 위의 그림이 대신 보여요 */
-const PHOTO={apple:['1619546813926-a78fa6372cd2','Amit Lahav'],banana:['1587132137056-bfbf0166836e','Mockup Graphics'],strawberry:['1636119707790-a49213062396','imsogabriel'],candy:['1587049417363-965d19b87943','Mockup Graphics'],milk:['1567011345445-fd175f248019','NordWood Themes'],juice:['1598830853058-3474f6a66003','Fernando Andrade'],pencil:['1568205612837-017257d2310a','Dee'],balloon:['1479750178258-aec5879046ce','Sofiya Levchenko'],donut:['1633679535523-fae61171f5bc','Kabiur Rahman Riyad'],cookie:['1629677594742-58acc2c5ca82','Callum Hill'],icecream:['1616863858589-9e04f2728c86','Icee Dc'],notebook:['1647559708136-f79b13831d28','Cinthya González']};
-const art=k=>{const P=PHOTO[k];return `<div class="ph"><svg viewBox="0 0 100 100">${ART[k]}</svg>${P?`<img alt="" src="https://images.unsplash.com/photo-${P[0]}?ixlib=rb-4.1.0&w=480&h=480&fit=crop&crop=entropy&q=80&fm=jpg">`:''}</div>${P?`<small class="cr">Photo: ${P[1]} / Unsplash</small>`:''}`};
+const PHOTO={chips:['1708746333890-8e775f97f0a6','LATIKA SARKER'],sweets:['1764570208257-f9a5fc9ed702','Mustafa akın'],stick:['1586195831043-72f28861359d','American Heritage Chocolate'],choco:['1720029106261-0d0396bb270d','D. Stoyanova'],apple:['1619546813926-a78fa6372cd2','Amit Lahav'],banana:['1587132137056-bfbf0166836e','Mockup Graphics'],strawberry:['1636119707790-a49213062396','imsogabriel'],candy:['1587049417363-965d19b87943','Mockup Graphics'],milk:['1567011345445-fd175f248019','NordWood Themes'],juice:['1598830853058-3474f6a66003','Fernando Andrade'],pencil:['1568205612837-017257d2310a','Dee'],balloon:['1479750178258-aec5879046ce','Sofiya Levchenko'],donut:['1633679535523-fae61171f5bc','Kabiur Rahman Riyad'],cookie:['1629677594742-58acc2c5ca82','Callum Hill'],icecream:['1616863858589-9e04f2728c86','Icee Dc'],notebook:['1647559708136-f79b13831d28','Cinthya González']};
+const art=(k,pk=k)=>{const P=PHOTO[pk];return `<div class="ph"><svg viewBox="0 0 100 100">${ART[k]}</svg>${P?`<img alt="" src="https://images.unsplash.com/photo-${P[0]}?ixlib=rb-4.1.0&w=480&h=480&fit=crop&crop=entropy&q=80&fm=jpg">`:''}</div>${P?`<small class="cr">Photo: ${P[1]} / Unsplash</small>`:''}`};
 const photoWire=el=>el.querySelectorAll('.ph img').forEach(img=>{const ok=()=>{img.previousElementSibling.style.visibility='hidden';img.style.opacity=1};const bad=()=>{img.remove();const c=el.querySelector('.cr');if(c)c.remove()};if(img.complete){img.naturalWidth?ok():bad()}else{img.addEventListener('load',ok);img.addEventListener('error',bad)}});
 const ITEMS=[["candy","사탕"],["apple","사과"],["banana","바나나"],["juice","주스"],["icecream","아이스크림"],["pencil","연필"],["balloon","풍선"],["cookie","쿠키"],["milk","우유"],["notebook","공책"],["donut","도넛"],["strawberry","딸기"]];
 const S={lv:1,stars:0};
@@ -341,7 +342,7 @@ const drawMenu=()=>{
   $('lv').innerHTML=[1,2,3].map(n=>`<button class="${n===S.lv?'on':''}" data-l="${n}" aria-label="${n}단계">${n}</button>`).join('');
   const set=LV[S.lv].count;
   $('picCount').innerHTML=`<span class="mini" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">${set.map(money).join('')}</span><span class="qm">?</span>`;
-  $('picShop').innerHTML=`<span class="emo" style="display:block">${art('icecream')}</span><span class="tag">${won(S.lv===3?1500:S.lv===2?350:120)}</span>`;photoWire($('picShop'));$('picShop').querySelector('.cr')?.remove();
+  $('picShop').innerHTML=`<span class="emo" style="display:block">${art('cookie','chips')}</span><span class="tag">${won(1600)}</span>`;photoWire($('picShop'));$('picShop').querySelector('.cr')?.remove();
   const p=[CHG[S.lv].pay[CHG[S.lv].pay.length-1]];
   $('picChg').innerHTML=`<span class="mini" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${p.map(money).join('')}</span><span class="qm" style="font-size:60px">→ ?</span>`;
 };
@@ -391,7 +392,13 @@ $('cSpk').onclick=()=>speak(cMode==='make'?won(cAns)+'을 만들어요. 돈을 �
 $('goCount').onclick=()=>{show('count');cRound()};
 
 /* 물건 사기 */
-let sItem=null,sPrice=0,tray=[],sLock=false;
+/* 물건 사기: 진짜 편의점 과자·젤리 (2026년 겨울 편의점 가격 기준, 대략) [그림, 사진, 이름, 가격] */
+const SNACKS=[['cookie','chips','새우깡',1600],['cookie','chips','포카칩',1700],['cookie','chips','꼬북칩',1700],['cookie','chips','바나나킥',1700],['cookie','chips','허니버터칩',1800],
+ ['candy','sweets','마이구미',1000],['candy','sweets','새콤달콤',1000],['candy','sweets','하리보 젤리',2000],
+ ['cookie','stick','빼빼로',2000],['cookie','stick','포키',2200],['cookie','choco','자유시간',1400],['cookie','choco','크런키',1700],
+ ['cookie','cookie','홈런볼',2000],['cookie','cookie','오레오',2200]];
+const SHOP_WALLET=[100,500,1000,5000,10000];
+let sItem=null,sPrice=0,tray=[],sLock=false,sLast=-1;
 const sDraw=()=>{
   const t=tray.reduce((a,b)=>a+b,0);
   $('sTray').innerHTML=tray.map((v,i)=>`<span data-i="${i}" style="display:inline-flex">${money(v)}</span>`).join('');
@@ -400,17 +407,17 @@ const sDraw=()=>{
   else if(t>sPrice)speak('너무 많아요. 돈을 빼 볼까?');
 };
 const sRound=()=>{
-  const L=LV[S.lv];sItem=pick(ITEMS);
-  sPrice=Math.round(rnd(L.pmin,L.pmax)/L.pstep)*L.pstep;
+  let i;do{i=Math.floor(Math.random()*SNACKS.length)}while(i===sLast);sLast=i;
+  const [ak,pk,nm,pr]=SNACKS[i];sItem=[ak,nm,pk];sPrice=pr;
   tray=[];sLock=false;
-  $('sEmo').innerHTML=art(sItem[0]);photoWire($('sEmo'));$('sPrice').textContent=won(sPrice);
-  $('sWallet').innerHTML=L.wallet.map(v=>`<button data-v="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('');
-  sDraw();setTimeout(()=>speak(sItem[1]+'는 '+won(sPrice)+'이에요. 돈을 내 볼까요?'),300);
+  $('sEmo').innerHTML=art(sItem[0],sItem[2])+`<div class="nm">${sItem[1]}</div>`;photoWire($('sEmo'));$('sPrice').textContent=won(sPrice);
+  $('sWallet').innerHTML=SHOP_WALLET.map(v=>`<button data-v="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('');
+  sDraw();setTimeout(()=>speak(sItem[1]+', '+won(sPrice)+'이에요. 돈을 내 볼까요?'),300);
 };
 $('sWallet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||sLock)return;clink();tray.push(+b.dataset.v);tray.sort((a,b)=>b-a);sDraw()});
 $('sTray').addEventListener('click',e=>{const s=e.target.closest('[data-i]');if(!s||sLock)return;tray.splice(+s.dataset.i,1);sDraw()});
 $('sClr').onclick=()=>{if(sLock)return;tray=[];sDraw()};
-$('sSpk').onclick=()=>speak(sItem[1]+'는 '+won(sPrice)+'이에요');
+$('sSpk').onclick=()=>speak(sItem[1]+', '+won(sPrice)+'이에요');
 $('goShop').onclick=()=>{show('shop');sRound()};
 
 /* 거스름돈 (손님 입장) */
