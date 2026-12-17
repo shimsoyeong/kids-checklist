@@ -1,6 +1,6 @@
 // 돈내기 연습게임: 앱으로 설치하고, 인터넷이 없어도 열리도록 파일을 기기에 저장해 둡니다.
-const CACHE = 'money-game-v3';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'money-game-v4';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./snacks/shrimp.webp','./snacks/potato.webp','./snacks/wave.webp','./snacks/banana2.webp','./snacks/honey.webp','./snacks/grape.webp','./snacks/chewy.webp','./snacks/bears.webp','./snacks/sticks.webp','./snacks/ghana.webp','./snacks/nutbar.webp','./snacks/crispy.webp','./snacks/puffs.webp','./snacks/oreo.webp','./snacks/drops.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
