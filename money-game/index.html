@@ -75,7 +75,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
     <button class="mode" id="goShop"><div class="pic" id="picShop"></div><b>물건 사기</b></button>
     <button class="mode" id="goChg"><div class="pic" id="picChg"></div><b>거스름돈</b></button>
   </div>
-  <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 물건 사기는 단계 없이 진짜 편의점 과자·젤리 가격(대략)으로 해요 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
+  <p class="note">1단계: 10·50·100·500원 동전, 적은 금액 &nbsp;|&nbsp; 2단계: 동전, 1000원까지 &nbsp;|&nbsp; 3단계: 동전 + 1000·5000원 지폐 &nbsp;·&nbsp; 물건 사기·거스름돈은 단계 없이 진짜 편의점 과자·젤리 가격(대략)으로 해요 &nbsp;·&nbsp; 소리 버튼을 누르면 읽어 줘요</p>
 </section>
 
 <style>
@@ -141,7 +141,7 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,14px);max-width:1240px;margin:0 auto
 .nm{font-size:28px;margin-top:4px;color:var(--ink)}
 .hint{text-align:center;color:var(--soft);font-size:15px;margin:8px 0 0}
 @media(max-width:760px){.shopTop{grid-template-columns:1fr}.item .emo{font-size:90px}}
-@media(max-width:760px){.item{flex-direction:row;flex-wrap:wrap;padding:10px 60px 10px 12px;gap:10px}.item .emo{flex-direction:row;gap:10px}.ph.snk{width:110px;height:110px}.item .nm{font-size:24px}.tray{min-height:150px;padding:10px}.wallet{margin-top:12px;gap:6px;padding:10px}#sWallet .coin{width:calc(var(--s)*.72);height:calc(var(--s)*.72)}#sWallet .bill{width:calc(var(--w)*.5)}header h1{font-size:26px}}
+@media(max-width:760px){.item{flex-direction:row;flex-wrap:wrap;padding:10px 60px 10px 12px;gap:10px}.item .emo{flex-direction:row;gap:10px}.ph.snk{width:110px;height:110px}.item .nm{font-size:24px}.tray{min-height:150px;padding:10px}.wallet{margin-top:12px;gap:6px;padding:10px}#sWallet .coin{width:calc(var(--s)*.72);height:calc(var(--s)*.72)}#sWallet .bill,#gWallet .bill{width:calc(var(--w)*.5)}header h1{font-size:26px}.gch{padding:8px 14px!important;min-height:0!important}.gcoins .bill{width:calc(var(--w)*.3)!important}.gcoins .coin{width:calc(var(--s)*.4)!important;height:calc(var(--s)*.4)!important}.ph.snk{width:90px;height:90px}.item .tag{font-size:30px}.item .paid{display:flex;align-items:center;gap:8px}.item .paidIn .bill{width:calc(var(--w)*.45)}}
 </style>
 <div class="shopTop">
   <div class="item">
@@ -345,7 +345,7 @@ const drawMenu=()=>{
   const set=LV[S.lv].count;
   $('picCount').innerHTML=`<span class="mini" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">${set.map(money).join('')}</span><span class="qm">?</span>`;
   $('picShop').innerHTML=`<span class="emo" style="display:block">${snackPic('shrimp')}</span><span class="tag">${won(1600)}</span>`;photoWire($('picShop'));$('picShop').querySelector('.cr')?.remove();
-  const p=[CHG[S.lv].pay[CHG[S.lv].pay.length-1]];
+  const p=[5000];
   $('picChg').innerHTML=`<span class="mini" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${p.map(money).join('')}</span><span class="qm" style="font-size:60px">→ ?</span>`;
 };
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;save();drawMenu();speak(S.lv+'단계')});
@@ -423,22 +423,23 @@ $('sSpk').onclick=()=>speak(sItem[1]+', '+won(sPrice)+'이에요');
 $('goShop').onclick=()=>{show('shop');sRound()};
 
 /* 거스름돈 (손님 입장) */
-let gItem=null,gPrice=0,gPaid=0,gNeed=0,gLock=false,gStage=1;
+let gItem=null,gPrice=0,gPaid=0,gNeed=0,gLock=false,gStage=1,gLast=-1;
+const CHG_REAL={pay:[1000,5000,10000],step:100};
 const breakDown=v=>{const out=[];for(const d of [10000,5000,1000,500,100,50,10])while(v>=d){out.push(d);v-=d}return out};
 const gRound=()=>{
-  const C=CHG[S.lv];
-  do{gPrice=rnd(C.min/C.step,C.max/C.step)*C.step}while(C.pay.includes(gPrice)||gPrice>=Math.max(...C.pay));
-  gItem=pick(ITEMS);gLock=false;gStage=1;gPaid=0;
-  $('gEmo').innerHTML=art(gItem[0]);photoWire($('gEmo'));$('gPrice').textContent=won(gPrice);
+  const C=CHG_REAL;
+  let i;do{i=Math.floor(Math.random()*SNACKS.length)}while(i===gLast);gLast=i;
+  const [k,nm,pr]=SNACKS[i];gItem=[k,nm];gPrice=pr;gLock=false;gStage=1;gPaid=0;
+  $('gEmo').innerHTML=snackPic(k)+`<div class="nm">${nm}</div>`;$('gPrice').textContent=won(gPrice);
   $('gPaid').innerHTML='<span class="qm" style="font-size:40px">?</span>';
   $('gStep').textContent='무엇으로 낼까요?';$('gTray').innerHTML='';$('gCh').innerHTML='';
   $('gEq').classList.add('hide');$('gHelp').classList.add('hide');
   $('gWallet').innerHTML=C.pay.map(v=>`<button data-v="${v}" aria-label="${won(v)}">${money(v)}</button>`).join('');
   $('gWallet').classList.remove('hide');
-  setTimeout(()=>speak(gItem[1]+'는 '+won(gPrice)+'이에요. 어떤 돈으로 낼까요?'),300);
+  setTimeout(()=>speak(gItem[1]+', '+won(gPrice)+'이에요. 어떤 돈으로 낼까요?'),300);
 };
 const gAsk=()=>{
-  const C=CHG[S.lv];gStage=2;gNeed=gPaid-gPrice;
+  const C=CHG_REAL;gStage=2;gNeed=gPaid-gPrice;
   $('gPaid').innerHTML=money(gPaid);$('gWallet').classList.add('hide');
   $('gStep').textContent='거스름돈은 얼마?';
   const d=new Set([gNeed]),offs=[C.step,-C.step,C.step*2,-C.step*2,C.step*10,-C.step*10];
