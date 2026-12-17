@@ -137,6 +137,33 @@ button:focus-visible{outline:4px solid var(--min);outline-offset:3px}
 .tro{width:26px;height:26px;vertical-align:-6px}
 .choice.sm small{font-size:17px}
 .card .big{height:84px;font-size:38px}
+@media(max-width:760px){
+ .app{padding:6px 8px 10px;gap:6px}
+ .top{gap:4px;flex-wrap:wrap}
+ .seg{gap:1px;padding:3px;border-radius:16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .seg::-webkit-scrollbar{display:none}
+ #modes{flex:1}
+ .seg button{flex:1 0 auto;flex-direction:column;height:auto;min-height:46px;padding:2px 4px;gap:0;min-width:0;border-radius:12px}
+ .seg button small{font-size:12px;line-height:1.15}
+ .ic img{width:26px;height:26px}
+ .stars{order:2;height:auto;align-self:stretch;padding:0 8px;font-size:20px;border-radius:16px}
+ .stars .ic img{width:24px;height:24px}
+ #levels{order:3;width:100%}
+ .vbtn{width:42px;height:42px;left:auto;right:8px;bottom:8px}.vbtn .ic img{width:28px;height:28px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .stage{gap:8px}
+ .clockbox{width:min(84vw,40vh);margin-top:-4px}
+ .side{gap:8px}
+ .ask{min-height:0;padding:10px 12px;font-size:22px;border-radius:20px;gap:8px}
+ .say{width:48px;height:48px;font-size:22px}
+ .digi{font-size:44px}
+ .qt{font-size:20px}.tip{font-size:16px}
+ .row{gap:8px}.row button{height:54px;font-size:20px;border-radius:18px}
+ .big{height:66px;font-size:30px}
+ .choice{border-radius:20px}
+ .strip,.day{gap:4px}
+}
 .hidden{display:none!important}
 @media (orientation:portrait){
   .app{overflow-y:auto}
